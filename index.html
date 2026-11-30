@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gobble Gobbles' Kitchen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home">
+<main id="main">
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="pill">Stanford ME218A · Fall 2026</span>
+      <p class="kicker">Gobble Gobbles' Kitchen</p>
+      <h1>Welcome to Chef Gobbles' Kitchen!</h1>
+      <p class="sub-h">An interactive cooking adventure powered by embedded engineering.</p>
+      <div class="cta">
+        <a class="btn" href="play.html">Play &amp; Learn</a>
+        <a class="btn alt" href="engineering.html">Engineering Report</a>
+      </div>
+    </div>
+    <div class="hero-media">
+      <svg viewBox="0 0 800 600" role="img" aria-label="Illustration of a miniature kitchen with a fridge, mixer, oven and treat dispenser">
+        <defs>
+          <pattern id="tiles" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#FFF7E9"/><rect width="20" height="20" fill="#F7DEC0"/><rect x="20" y="20" width="20" height="20" fill="#F7DEC0"/></pattern>
+        </defs>
+        <rect width="800" height="600" fill="#F9E1BF"/>
+        <rect y="150" width="800" height="250" fill="url(#tiles)"/>
+        <rect x="310" y="40" width="170" height="90" rx="10" fill="#FFF7E9" stroke="#603D2C" stroke-width="5"/>
+        <rect x="325" y="55" width="140" height="60" rx="6" fill="#1E2B22"/>
+        <text x="395" y="82" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" fill="#BFE3A9">LET'S COOK!</text>
+        <text x="395" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#F4C987">SCORE 000</text>
+        <rect x="0" y="400" width="800" height="200" fill="#BD6D3E"/>
+        <rect x="0" y="392" width="800" height="22" fill="#8A5A3C"/>
+        <rect x="60" y="120" width="190" height="300" rx="22" fill="#F2EEE6" stroke="#603D2C" stroke-width="6"/>
+        <path d="M60 220 h190" stroke="#603D2C" stroke-width="5"/>
+        <rect x="222" y="140" width="12" height="60" rx="6" fill="#B9AA98" stroke="#603D2C" stroke-width="3"/>
+        <rect x="222" y="240" width="12" height="90" rx="6" fill="#B9AA98" stroke="#603D2C" stroke-width="3"/>
+        <rect x="90" y="250" width="100" height="70" rx="8" fill="#2F4334" stroke="#603D2C" stroke-width="4"/>
+        <circle cx="117" cy="285" r="12" fill="#C0392B"/><rect x="138" y="272" width="22" height="26" rx="3" fill="#F7F1E6"/><rect x="166" y="278" width="16" height="16" fill="#F4D266"/>
+        <g transform="translate(300 250)">
+          <rect x="70" y="-20" width="30" height="130" rx="10" fill="#8DA879" stroke="#603D2C" stroke-width="5"/>
+          <rect x="10" y="-40" width="120" height="50" rx="22" fill="#8DA879" stroke="#603D2C" stroke-width="5"/>
+          <path d="M40 10 v40" stroke="#9C8E80" stroke-width="8"/>
+          <path d="M-5 60 h110 a55 40 0 0 1 -110 0 Z" fill="#F4C987" stroke="#603D2C" stroke-width="5"/>
+          <rect x="-20" y="135" width="160" height="12" rx="6" fill="#603D2C"/>
+        </g>
+        <g transform="translate(520 190)">
+          <rect x="0" y="0" width="190" height="200" rx="18" fill="#BD6D3E" stroke="#603D2C" stroke-width="6"/>
+          <rect x="0" y="0" width="190" height="46" rx="18" fill="#A55A2F" stroke="#603D2C" stroke-width="6"/>
+          <circle cx="30" cy="23" r="10" fill="#FFF7E9" stroke="#603D2C" stroke-width="3"/><circle cx="62" cy="23" r="10" fill="#FFF7E9" stroke="#603D2C" stroke-width="3"/>
+          <path d="M110 23 a30 30 0 0 1 60 0" fill="none" stroke="#F4C987" stroke-width="8"/>
+          <rect x="22" y="66" width="146" height="100" rx="12" fill="#F4C987" stroke="#603D2C" stroke-width="5"/>
+          <ellipse cx="95" cy="140" rx="40" ry="12" fill="#D9A15D" stroke="#603D2C" stroke-width="4"/>
+        </g>
+        <g transform="translate(470 440)"><circle cx="0" cy="40" r="26" fill="#D9A15D" stroke="#603D2C" stroke-width="4"/><circle cx="-8" cy="34" r="4" fill="#603D2C"/><circle cx="8" cy="44" r="4" fill="#603D2C"/></g>
+        <g transform="translate(40 455)"><rect width="180" height="70" rx="16" fill="#603D2C"/><circle cx="50" cy="35" r="20" fill="#E07D4A" stroke="#F4C987" stroke-width="4"/><circle cx="110" cy="35" r="14" fill="#F4C987"/><circle cx="150" cy="35" r="14" fill="#8DA879"/></g>
+      </svg>
+      <div class="hero-chef" data-chef="full"></div>
+      <div class="media-label"><b>Illustration, not the real build.</b> A photo or short video of the finished physical kitchen goes here.</div>
+    </div>
+  </div>
+</section>
+<div class="checker"></div>
+
+<section class="band" id="intro">
+  <div class="wrap grid g2" style="align-items:center">
+    <div>
+      <span class="eyebrow">Project introduction</span>
+      <h2>A tiny kitchen with a very bossy chef</h2>
+      <p class="lede">Gobble Gobbles' Kitchen is a miniature interactive kitchen built by team GobbleGobbleGadgets for Stanford's ME218A Smart Product Design course. Players prepare a pumpkin pie under the watchful eye of Chef Gobbles, our impatient turkey head chef, using a real fridge door, a joystick, a slider and buttons.</p>
+      <p>[One or two sentences on the team's motivation and the project's objective.] Behind the charm is a full embedded system: one PIC32 running event-driven software, reading sensors, driving two displays, and controlling a servo-driven mixer and a treat dispenser.</p>
+      <p style="font-size:15px"><a href="function.html">Read exactly how the game works</a> in the Engineering Report.</p>
+    </div>
+    <div class="card recipe">
+      <h3 style="font-size:22px">What's in the kitchen</h3>
+      <div class="grid g2" style="gap:14px;margin-top:14px">
+        <div style="display:flex;gap:12px;align-items:center"><span data-icon="gear" style="width:44px;flex:none"></span><span><b>Embedded software</b><br><span style="font-size:15px;color:var(--muted)">Event-driven services on a PIC32</span></span></div>
+        <div style="display:flex;gap:12px;align-items:center"><span data-icon="bolt" style="width:44px;flex:none"></span><span><b>Electronics</b><br><span style="font-size:15px;color:var(--muted)">Inputs, drivers and power</span></span></div>
+        <div style="display:flex;gap:12px;align-items:center"><span data-icon="fridge" style="width:44px;flex:none"></span><span><b>Sensors and displays</b><br><span style="font-size:15px;color:var(--muted)">IR, joystick, slider, two LCDs</span></span></div>
+        <div style="display:flex;gap:12px;align-items:center"><span data-icon="wrench" style="width:44px;flex:none"></span><span><b>Mechanisms</b><br><span style="font-size:15px;color:var(--muted)">Servo-driven mixer, treat dispenser</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="gameplay">
+  <div class="wrap">
+    <span class="eyebrow">Gameplay overview</span>
+    <h2>Five stops from hungry to happy</h2>
+    <p class="lede" style="margin-bottom:28px">Click a station to try it in Play &amp; Learn.</p>
+    <ol class="flow"><li><a href="play.html#welcome"><span class="ico" data-icon="welcome"></span><div><h3>Welcome</h3><p>Press start; Chef Gobbles introduces the challenge.</p></div></a></li><li><a href="play.html#fridge"><span class="ico" data-icon="fridge"></span><div><h3>Fridge</h3><p>Open the door, pick ingredients and set amounts.</p></div></a></li><li><a href="play.html#mixer"><span class="ico" data-icon="mixer"></span><div><h3>Mixer</h3><p>A servo rotates the bowl to mix.</p></div></a></li><li><a href="play.html#oven"><span class="ico" data-icon="oven"></span><div><h3>Oven</h3><p>Press the oven button in the green phase.</p></div></a></li><li><a href="play.html#results"><span class="ico" data-icon="results"></span><div><h3>Treat &amp; Results</h3><p>See your score; top bakes earn a treat.</p></div></a></li></ol>
+  </div>
+</section>
+
+<section class="band" id="gallery">
+  <div class="wrap">
+    <span class="eyebrow">Showcase gallery</span>
+    <h2>The real kitchen</h2>
+    <p class="lede" style="margin-bottom:26px">Photos and video of the finished build will fill these frames.</p>
+    <div class="gallery showcase">
+      <div class="ph big" data-kind="camera"><div><strong>Finished physical kitchen</strong>[Wide hero shot of the complete build]</div></div>
+      <div class="ph" data-kind="camera"><div><strong>Fridge close-up</strong>[Door open, Fridge LCD lit]</div></div>
+      <div class="ph" data-kind="camera"><div><strong>Mixer close-up</strong>[Servo and rotating bowl]</div></div>
+      <div class="ph" data-kind="camera"><div><strong>Oven and dispenser</strong>[Oven and treat chute]</div></div>
+      <div class="ph" data-kind="camera"><div><strong>Controls and displays</strong>[Joystick, slider, buttons, Kitchen LCD]</div></div>
+      <div class="ph wide2" data-kind="video"><div><strong>Full gameplay demonstration</strong>[One complete run, start to results]</div></div>
+      <div class="ph" data-kind="camera"><div><strong>Team at the kitchen</strong>[Team operating the kitchen]</div></div>
+      <div class="ph" data-kind="camera"><div><strong>Showcase day</strong>[Players at the ME218A showcase]</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="team">
+  <div class="wrap">
+    <div class="grid g2" style="align-items:center;margin-bottom:30px">
+      <div class="ph" data-kind="camera" style="min-height:300px"><div><strong>Team photo</strong>[Insert team photo with the finished kitchen]</div></div>
+      <div>
+        <span class="eyebrow">Meet the Team</span>
+        <h2>The chefs behind Chef Gobbles</h2>
+        <p class="lede">Team GobbleGobbleGadgets, Stanford ME218A, Fall 2026.</p>
+      </div>
+    </div>
+    <div class="grid g3"><div class="card member"><div class="avatar" data-chef="head"></div><h3>[Team member name]</h3><div class="role">[Major / field of study]</div></div><div class="card member"><div class="avatar" data-chef="head"></div><h3>[Team member name]</h3><div class="role">[Major / field of study]</div></div><div class="card member"><div class="avatar" data-chef="head"></div><h3>[Team member name]</h3><div class="role">[Major / field of study]</div></div></div>
+    <div id="acknowledgments" class="card" style="box-shadow:none;margin-top:28px">
+      <h3>Acknowledgments</h3>
+      <p style="margin:0">[Thank the ME218A teaching team, TAs, lab staff, and anyone who play-tested or lent a hand.]</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<script src="js/site.js"></script>
+</body>
+</html>

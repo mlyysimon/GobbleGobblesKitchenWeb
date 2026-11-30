@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play &amp; Learn · GobbleGobbleGadgets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="play">
+
+<div class="play-top">
+  <div class="wrap">
+    <ol class="stagebar" id="stagebar" aria-label="Game stages"></ol>
+    <div class="hud">
+      <span class="pill mode" id="mode">Not started</span>
+      <div class="meter"><span>Score</span><b id="hud-score">0</b></div>
+      <div class="meter"><span>GobbleWatch</span><b id="hud-time">--:--</b></div>
+      <button class="restart" id="restart">Restart game</button>
+    </div>
+  </div>
+</div>
+
+<main id="main" class="wrap">
+  <header class="stage-head" id="stage-head"></header>
+  <div class="howto" id="howto"></div>
+
+  <div class="station">
+    <section class="panel game-panel" aria-labelledby="vk-title">
+      <div class="panel-title"><span id="vk-title">The Virtual Kitchen</span><small>Interactive simulation</small></div>
+      <div class="game" id="game"></div>
+    </section>
+
+    <section class="panel video-panel" aria-labelledby="rk-title">
+      <div class="panel-title"><span id="rk-title">The Real Kitchen</span><small>Physical prototype footage</small></div>
+      <div class="video" id="video"></div>
+    </section>
+
+    <section class="panel insight-panel" aria-labelledby="pic-title">
+      <div class="panel-title"><span id="pic-title">Inside the PIC32 🔧</span><small>Updates as you play</small></div>
+      <div class="insight-body" id="insight-body" aria-live="polite"></div>
+      <div class="history" id="history"></div>
+    </section>
+  </div>
+
+  <nav class="related" id="related" aria-label="Related engineering"></nav>
+  <div class="prevnext" id="prevnext"></div>
+</main>
+
+<div class="modal" id="restart-modal" role="dialog" aria-modal="true" aria-labelledby="rm-title">
+  <div class="card">
+    <h3 id="rm-title">Restart the game?</h3>
+    <p>This clears your ingredients, scores and insight history in this browser.</p>
+    <div class="controls"><button class="btn small" id="restart-yes">Yes, restart</button><button class="btn ghost small" id="restart-no">Keep cooking</button></div>
+  </div>
+</div>
+
+<script src="js/site.js"></script>
+<script src="js/play-data.js"></script>
+<script src="js/game-state.js"></script>
+<script src="js/play.js"></script>
+</body>
+</html>

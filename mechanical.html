@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mechanical Design · GobbleGobbleGadgets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="mechanical">
+<header class="report-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="engineering.html">Engineering Report</a> / Mechanical Design</div>
+    <h1>Mechanical Design</h1>
+    <p class="lede">How the physical kitchen was designed and built: structure, dimensioned drawings, CAD, station mechanisms, fabrication, testing and the complete project BOM.</p>
+  </div>
+</header>
+<div class="wrap report-wrap">
+  <aside class="toc" aria-label="Table of contents"></aside>
+  <article class="report" id="main">
+
+<div class="callout warn"><b>Verification status.</b> Dimensions, materials and parts are placeholders until the team supplies CAD and fabrication records.</div>
+<section>
+<h2 id="requirements">Mechanical design objectives and constraints</h2>
+<ul><li>Stations laid out in game order so a player moves naturally from fridge to oven.</li>
+<li>Controls at a comfortable height and reachable from one side of the table.</li>
+<li>Electronics accessible for debugging without dismantling the kitchen.</li>
+<li>Robust enough for a full showcase day of repeated play. [Add any course size or weight limits.]</li></ul>
+</section>
+<section>
+<h2 id="structure">Final kitchen structure</h2>
+<p>[Describe the overall frame, materials, how stations attach, and where the electronics live.]</p>
+<figure class="fig wide"><div class="ph" data-kind="camera" style="min-height:380px"><div><strong>Finished kitchen, annotated</strong>[Insert photo of the final structure with callouts]</div></div><figcaption>Final structure with major assemblies labeled.</figcaption></figure>
+</section>
+<section>
+<h2 id="drawings">Dimensioned drawings</h2>
+<p>Dimensioned sketches and drawings show the size of each station and its relationship to the whole kitchen. Click any drawing to enlarge it.</p>
+<figure class="fig wide"><div class="ph frame zoomable" data-kind="diagram" style="min-height:420px"><div><strong>Overall kitchen, dimensioned</strong>[Insert dimensioned drawing: front and top views with overall width, depth and height]</div></div><figcaption>Overall kitchen with principal dimensions and a human-hand or controller reference for scale.</figcaption></figure>
+<div class="grid g2"><figure class="fig"><div class="ph" data-kind="diagram" style="min-height:220px"><div><strong>Fridge, dimensioned</strong>[Insert dimensioned fridge drawing]</div></div><figcaption>Fridge body, door swing and LCD window.</figcaption></figure><figure class="fig"><div class="ph" data-kind="diagram" style="min-height:220px"><div><strong>Mixer, dimensioned</strong>[Insert dimensioned mixer drawing]</div></div><figcaption>Mixer mount, servo and rotating bowl.</figcaption></figure></div>
+<div class="grid g2"><figure class="fig"><div class="ph" data-kind="diagram" style="min-height:220px"><div><strong>Oven, dimensioned</strong>[Insert dimensioned oven drawing]</div></div><figcaption>Oven housing and window.</figcaption></figure><figure class="fig"><div class="ph" data-kind="diagram" style="min-height:220px"><div><strong>Dispenser, dimensioned</strong>[Insert dimensioned dispenser drawing]</div></div><figcaption>Hopper, release mechanism and chute.</figcaption></figure></div>
+</section>
+<section>
+<h2 id="cad">CAD models and assembly drawings</h2>
+<div class="grid g2"><figure class="fig"><div class="ph" data-kind="diagram" style="min-height:220px"><div><strong>Full assembly</strong>[Insert CAD render]</div></div><figcaption>Full CAD assembly.</figcaption></figure><figure class="fig"><div class="ph" data-kind="diagram" style="min-height:220px"><div><strong>Exploded view</strong>[Insert exploded CAD view]</div></div><figcaption>Exploded view showing assembly order.</figcaption></figure></div>
+</section>
+<section>
+<h2 id="dimensions">Enclosure dimensions</h2>
+<div class="table-wrap"><table class=stack><caption>Overall dimensions</caption><thead><tr><th>Feature</th><th>Width</th><th>Depth</th><th>Height</th></tr></thead><tbody><tr><td>Full kitchen</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Fridge</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Oven</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Control panel</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr></tbody></table></div>
+</section>
+<section>
+<h2 id="fridge">Fridge construction</h2>
+<p>The fridge needs a door that swings reliably, a clear path for the IR sensor to detect it, and a mount that holds the Fridge LCD at a readable angle. [Add hinge design, sensor mounting and LCD bracket.]</p>
+<figure class="fig"><div class="ph" data-kind="camera" style="min-height:220px"><div><strong>Fridge assembly</strong>[Insert fridge CAD or photo]</div></div><figcaption>Fridge door, hinge, sensor and LCD mount.</figcaption></figure>
+<p><a class="play-link" href="play.html#fridge"><span data-icon="fridge"></span>Try the virtual fridge</a></p>
+</section>
+<section>
+<h2 id="mixer">Mixer assembly</h2>
+<p>[Describe how the servo is mounted and coupled to the mixing bowl, and the bowl's range of rotation.]</p>
+<figure class="fig"><div class="ph" data-kind="camera" style="min-height:220px"><div><strong>Mixer assembly</strong>[Insert mixer CAD or photo]</div></div><figcaption>Mixer servo, coupling and rotating bowl.</figcaption></figure>
+<p><a class="play-link" href="play.html#mixer"><span data-icon="mixer"></span>Try the virtual mixer</a></p>
+</section>
+<section>
+<h2 id="oven">Oven construction</h2>
+<p>[Describe the oven housing, window, and how Chef Gobbles' oven-phase display on the Kitchen LCD relates to the physical oven.]</p>
+<figure class="fig"><div class="ph" data-kind="camera" style="min-height:200px"><div><strong>Oven</strong>[Insert oven CAD or photo]</div></div><figcaption>Oven housing.</figcaption></figure>
+</section>
+<section>
+<h2 id="dispenser">Treat dispensing mechanism</h2>
+<p>The dispenser releases a treat only when the player earns one (see <a href="function.html#scoring">Function</a>), without jamming. [Describe the hopper, release mechanism, actuator linkage, treat size tolerances and jam testing.]</p>
+<div class="grid g2"><figure class="fig"><div class="ph" data-kind="diagram" style="min-height:220px"><div><strong>Dispenser mechanism</strong>[Insert dispenser CAD section]</div></div><figcaption>Dispenser cross-section.</figcaption></figure><figure class="fig"><div class="ph" data-kind="video" style="min-height:220px"><div><strong>Dispenser in action</strong>[Insert dispensing video]</div></div><figcaption>Treat release, slow motion.</figcaption></figure></div>
+<p><a class="play-link" href="play.html#results"><span data-icon="results"></span>Try to earn a virtual treat</a></p>
+</section>
+<section>
+<h2 id="materials">Materials and manufacturing</h2>
+<p>[Explain material choices (for example sheet material, printed parts, fasteners) and why each manufacturing process suited its part.]</p>
+</section>
+<section>
+<h2 id="fabrication">Fabrication and assembly</h2>
+<div class="table-wrap"><table class=stack><caption>Fabrication methods <span class="ex">Example content</span></caption><thead><tr><th>Part</th><th>Process</th><th>Material</th><th>Notes</th></tr></thead><tbody><tr><td>Kitchen frame</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Fridge door</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Mixer mount</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Dispenser parts</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr></tbody></table></div>
+</section>
+<section>
+<h2 id="decisions">Mechanical design decisions</h2>
+<p>[Explain key choices (hinge type, servo-to-bowl coupling, dispenser mechanism, fasteners) and the alternatives considered. How these decisions evolved is told in <a href="process.html#checkpoints">Design Process</a>.]</p>
+</section>
+<section>
+<h2 id="verification">Mechanical verification and testing</h2>
+<div class="callout warn"><b>No measured results yet.</b> Every result cell is <i>TBD</i> until the team adds real data.</div>
+<h3 id="actuator-tests">Mechanism tests</h3>
+<div class="table-wrap"><table class=stack><caption>Mechanism test results</caption><thead><tr><th>Mechanism</th><th>Test</th><th>Trials</th><th>Successes</th><th>Notes</th></tr></thead><tbody><tr><td>Fridge door</td><td>Open / close cycles with sensor</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Mixer</td><td>Timed run without stalling</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Dispenser</td><td>Single treat release</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr></tbody></table></div>
+<figure class="fig"><div class="ph" data-kind="video" style="min-height:200px"><div><strong>Dispenser reliability video</strong>[Insert repeated-dispense test video]</div></div><figcaption>Dispenser endurance test.</figcaption></figure>
+<h3 id="fit-checks">Fit and durability checks</h3>
+<p>[Record tolerance problems, parts that loosened during play-testing, and the fixes made.]</p>
+</section>
+<section>
+<h2 id="bom">Complete project bill of materials</h2>
+<div class="callout warn"><b>Canonical BOM.</b> This is the single complete bill of materials for the project, covering mechanical and electrical parts. No quantities or prices are filled in yet: every <i>TBD</i> waits for verified values.</div>
+<h3 id="bom-mechanical">Mechanical components</h3>
+<div class="table-wrap"><table><caption>Mechanical components</caption><thead><tr><th>Component</th><th>Description / specification</th><th>Subsystem</th><th>Qty</th><th>Unit cost</th><th>Extended cost</th><th>Source / vendor</th></tr></thead><tbody><tr><td>Structure sheet material</td><td class=tbd>TBD</td><td>Structure</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Fridge door hinge</td><td class=tbd>TBD</td><td>Fridge</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Mixer bowl</td><td class=tbd>TBD</td><td>Mixer</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Bowl mount / servo coupling</td><td class=tbd>TBD</td><td>Mixer</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Oven housing parts</td><td class=tbd>TBD</td><td>Oven</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Dispenser hopper and release parts</td><td class=tbd>TBD</td><td>Treat dispenser</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Fasteners</td><td class=tbd>TBD</td><td>All</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr></tbody></table></div>
+<h3 id="bom-electrical">Electrical components</h3>
+<div class="table-wrap"><table><caption>Electrical components</caption><thead><tr><th>Component</th><th>Description / specification</th><th>Subsystem</th><th>Qty</th><th>Unit cost</th><th>Extended cost</th><th>Source / vendor</th></tr></thead><tbody><tr><td>Microcontroller</td><td>PIC32 (part TBD)</td><td>Control</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Kitchen LCD</td><td class=tbd>TBD</td><td>Displays</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Fridge LCD</td><td class=tbd>TBD</td><td>Fridge</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>IR door sensor</td><td class=tbd>TBD</td><td>Fridge</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Analog joystick</td><td class=tbd>TBD</td><td>Fridge</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Quantity slider</td><td>Slide potentiometer (value TBD)</td><td>Fridge</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Push buttons (start/action, confirm, mixer, oven)</td><td class=tbd>TBD</td><td>Controls</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Mixer servo</td><td class=tbd>TBD</td><td>Mixer</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Dispenser actuator</td><td class=tbd>TBD</td><td>Treat dispenser</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Power supply</td><td class=tbd>TBD</td><td>Power</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Wire, connectors, protoboard</td><td class=tbd>TBD</td><td>All</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr></tbody></table></div>
+<h3 id="bom-totals">Totals</h3>
+<div class="table-wrap"><table class=stack><caption>Project cost summary</caption><thead><tr><th>Category</th><th>Total</th></tr></thead><tbody><tr><td>Mechanical</td><td class=tbd>TBD</td></tr><tr><td>Electrical</td><td class=tbd>TBD</td></tr><tr><td>Project total</td><td class=tbd>TBD</td></tr></tbody></table></div>
+</section>
+
+    <nav class="prevnext" aria-label="Report pages" style="padding-bottom:0"><a class="btn ghost small" href="process.html">← 2. Design Process</a><a class="btn small" href="electrical.html">4. Electrical Design →</a></nav>
+  </article>
+</div>
+<script src="js/site.js"></script>
+</body>
+</html>

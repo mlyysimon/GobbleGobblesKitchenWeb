@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Process · GobbleGobbleGadgets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="process">
+<header class="report-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="engineering.html">Engineering Report</a> / Design Process</div>
+    <h1>Design Process</h1>
+    <p class="lede">Our development journal, from the first meeting to showcase day, organized around the ME218A milestones.</p>
+  </div>
+</header>
+<div class="wrap report-wrap">
+  <aside class="toc" aria-label="Table of contents"></aside>
+  <article class="report" id="main">
+
+<nav class="milestones" id="checkpoints" aria-label="Project milestones"><ol><li><a href="#design-review"><span class="ms-date">Nov 4</span><span class="ms-name">Design Review</span></a></li><li><a href="#checkpoint-1"><span class="ms-date">Nov 8–9</span><span class="ms-name">Checkpoint 1</span></a></li><li><a href="#checkpoint-2"><span class="ms-date">Nov 13</span><span class="ms-name">Checkpoint 2</span></a></li><li><a href="#checkpoint-3"><span class="ms-date">Nov 17</span><span class="ms-name">Checkpoint 3</span></a></li><li><a href="#final-integration"><span class="ms-date">Nov 17–18</span><span class="ms-name">Final Integration Challenges</span></a></li><li><a href="#showcase"><span class="ms-date">Nov 18</span><span class="ms-name">Final Grading & Showcase</span></a></li></ol></nav>
+
+<section>
+<h2 id="requirements">Project Requirements &amp; Constraints</h2>
+<p>For the Fall 2026 ME218A project, Karl's Kitchen, teams were challenged to design and build a self-contained, interactive cooking game that combined mechanical systems, electronics, and event-driven software using a PIC32 microcontroller.</p>
+<p>The project specifications established the following requirements:</p>
+<ul class="req-list">
+<li><b>Gameplay:</b> An intuitive cooking game lasting approximately 60 seconds, with a minimum duration of 30 seconds.</li>
+<li><b>User Interactions:</b> At least three distinct user inputs, including one analog input that makes meaningful use of continuous values and one non-contact sensing interaction.</li>
+<li><b>Feedback &amp; Actuation:</b> At least three forms of feedback, including visible electromechanical actuation independent of treat dispensing.</li>
+<li><b>Game Progression:</b> A welcoming start mode, creative elapsed-time display, automatic timeout after 20 seconds of inactivity, and clear completion feedback with the player's result.</li>
+<li><b>User Experience:</b> Gameplay understandable without assistance or written instructions, with any static instructions presented pictorially.</li>
+<li><b>TREAT:</b> An automated dispenser providing an edible, room-temperature shelf-stable reward.</li>
+<li><b>Microcontroller:</b> Exclusive use of the PIC32MX170F256B for controlling the game.</li>
+<li><b>Physical Constraints:</b> A maximum size of 50 cm × 50 cm × 100 cm, with all required user interactions accessible within 75 cm of the device.</li>
+<li><b>Budget &amp; Safety:</b> A $200 team expenditure limit, excluding provided laboratory materials, with a safe, portable, and self-contained construction.</li>
+</ul>
+<p>These requirements guided our initial brainstorming, design decisions, and development throughout the project.</p>
+</section>
+
+<section class="ms ms-review">
+<header class="ms-head"><div class="ms-cal" aria-hidden="true"><span>Nov</span><b>4</b></div><div><h2 id="design-review">Design Review</h2><p class="ms-when">November 4, 2026</p></div></header>
+<p class="ms-note">Everything in this section is the <b>proposed</b> design as presented at the Design Review. Several ideas changed during development; the final build is documented in <a href="function.html">Function</a> and the Mechanical, Electrical and Software pages.</p>
+
+<h3 id="dr-brainstorming">Initial brainstorming and concept evolution</h3>
+<p>Our design process began with an initial team meeting on <b>November 1, 2026</b>, where we reviewed the project specifications, brainstormed possible concepts, divided team responsibilities, and established our development timeline. From the beginning, we wanted to create a <b>Thanksgiving-themed cooking game</b> centered around three core interactions: ingredient selection, mixing, and baking.</p>
+<p>During early brainstorming, we explored different ways for players to interact with the kitchen. Initial ideas included selecting ingredients using buttons, adjusting quantities with linear potentiometers, and incorporating a chopping activity using a dedicated button. We also considered non-contact sensors to detect player interactions with appliances, different ways to simulate mixing, and several treat-dispensing mechanisms.</p>
+<p>As our ideas developed, we moved toward a more cohesive miniature kitchen with distinct cooking stations. Rather than using a standalone ingredient-selection panel, we introduced a <b>fridge with a dedicated display</b>, creating a more intuitive and immersive interaction. We refined the mixer and oven into separate activities and began exploring how the physical layout, controls, and visual feedback could work together. To keep the project achievable within our limited development time, we also simplified or removed some of the earlier interaction ideas.</p>
+
+<h3 id="dr-sketchbook">Concept sketchbook</h3>
+<p>The following sketches and preliminary prototypes document our exploration of different kitchen layouts, component arrangements, and user interactions.</p>
+<div class="sketchbook"><figure class="sketch wide"><div class="frame zoomable sk-img"><img src="img/design-review/01-initial-cooking-station.png" alt="Initial cooking station sketch" loading="lazy"></div><figcaption><b>01 · Initial cooking station</b><span>A single counter with recipe screens, a hand mixer, ingredient amount sliders, a chopping button, oven knobs, a speaker and a dispenser.</span></figcaption></figure><figure class="sketch"><div class="frame zoomable sk-img"><img src="img/design-review/02-rough-kitchen-sketch.png" alt="Rough kitchen sketch sketch" loading="lazy"></div><figcaption><b>02 · Rough kitchen sketch</b><span>A first front view with a fridge, mixing bowl, stove and start/reset controls.</span></figcaption></figure><figure class="sketch"><div class="frame zoomable sk-img"><img src="img/design-review/03-fridge-cad.png" alt="CAD model of a two-door fridge" loading="lazy"></div><figcaption><b>03 · Fridge CAD</b><span>An early CAD model of the fridge.</span></figcaption></figure><figure class="sketch"><div class="frame zoomable sk-img"><img src="img/design-review/04-early-kitchen-layout.png" alt="Early kitchen layout sketch" loading="lazy"></div><figcaption><b>04 · Early kitchen layout</b><span>An opening fridge with a screen, a mixer, oven and stove controls, and a front control panel.</span></figcaption></figure><figure class="sketch"><div class="frame zoomable sk-img"><img src="img/design-review/05-integrated-kitchen-sketch.png" alt="Integrated kitchen sketch sketch" loading="lazy"></div><figcaption><b>05 · Integrated kitchen sketch</b><span>Fridge, welcome display, recipe tile, stand mixer, oven with treat, oven gauge, and a joystick, slider and button.</span></figcaption></figure><figure class="sketch"><div class="frame zoomable sk-img"><img src="img/design-review/06-fridge-open-concept.png" alt="Fridge-open concept sketch" loading="lazy"></div><figcaption><b>06 · Fridge-open concept</b><span>Opening the fridge reveals the ingredient-selection display.</span></figcaption></figure><figure class="sketch wide"><div class="frame zoomable sk-img"><img src="img/design-review/07-fridge-ui-prototype.png" alt="Fridge UI prototype sketch" loading="lazy"></div><figcaption><b>07 · Fridge UI prototype</b><span>Proposed screen flow: choose an ingredient, set "how many?", choose more or done, then close the fridge.</span></figcaption></figure></div>
+<p class="ms-sub">Click any sketch to enlarge it.</p>
+
+<h3 id="dr-concept">Refined Design Review concept</h3>
+<p>By the Design Review, we had developed a proposed kitchen layout featuring a fridge for ingredient selection, a motorized mixer, a timing-based oven challenge, two graphical displays, and a control panel with a joystick, slider, and buttons. The design also incorporated a treat dispenser to reward successful gameplay.</p>
+<p>This concept became the foundation for our subsequent electrical, mechanical, and software development.</p>
+<figure class="fig concept-fig"><div class="frame zoomable"><img src="img/design-review/08-design-review-final-concept.jpg" width="732" height="772" alt="Annotated concept drawing of the proposed kitchen: fridge with display, kitchen display, mixer with motor, oven with treat dispenser, recipe tile shelf, and a control panel with joystick, slider and button, within 50 cm wide, 50 cm deep and 100 cm tall." loading="lazy"></div><figcaption>The refined, annotated kitchen concept presented at the Design Review, sized to the 50 × 50 × 100 cm envelope. This is the proposal: in the final build, for example, the mixer uses a servo to rotate the bowl (see <a href="function.html#mixer">Function</a>).</figcaption></figure>
+
+<h3 id="dr-requirements">Meeting the project requirements</h3>
+<p>During the Design Review, we outlined how our proposed kitchen would address the project's major operational and user-interaction requirements:</p>
+<ul class="req-list">
+<li><b>Gameplay:</b> A sequence of ingredient selection, mixing, and baking designed to provide a roughly 30–60-second cooking experience.</li>
+<li><b>User Inputs:</b> A joystick, slider potentiometer, pushbuttons, and IR fridge-door sensing to provide more than three distinct interactions.</li>
+<li><b>Analog Input:</b> A slider potentiometer to adjust ingredient quantities continuously rather than through simple on/off thresholds.</li>
+<li><b>Non-contact Sensing:</b> An IR sensor to detect opening and closing of the fridge door.</li>
+<li><b>Feedback:</b> Two graphical LCDs, LED indicators, mixer movement, and treat dispensing to communicate game status and player progress.</li>
+<li><b>Electromechanical Actuation:</b> A motorized mixer and treat-dispensing mechanism.</li>
+<li><b>Game Timing:</b> A welcoming state, elapsed-time feedback, a 20-second inactivity timeout, and a completion screen displaying the player's results.</li>
+<li><b>Physical Constraints:</b> A compact kitchen layout designed around the 50 × 50 × 100 cm maximum enclosure.</li>
+</ul>
+
+<h3 id="dr-treat">Proposed TREAT</h3>
+<p>For the required edible reward, we explored <b>chocolate-based treats</b>, including individually wrapped chocolate turkeys and Reese's Pieces. Our proposed dispenser would automatically release a treat as a reward for successful gameplay.</p>
+
+<h3 id="dr-events-bom">Preliminary event list &amp; BOM</h3>
+<p>We developed a preliminary event-response table outlining the planned interactions and system behavior, including starting the game, selecting ingredients, activating the mixer, operating the oven, displaying results, and handling inactivity or reset events.</p>
+<p>We also prepared a preliminary Bill of Materials identifying the major electronic and mechanical components needed to construct the proposed kitchen.</p>
+<div class="doc-links">
+  <a class="doc-link" href="prelim-events.html"><span data-icon="sitemap"></span><span><b>View Preliminary Event-Response Table</b><br><small>19 events across 6 states →</small></span></a>
+  <a class="doc-link" href="prelim-bom.html"><span data-icon="wrench"></span><span><b>View Preliminary Bill of Materials</b><br><small>15 line items →</small></span></a>
+</div>
+</section>
+
+<section class="ms">
+<header class="ms-head"><div class="ms-cal" aria-hidden="true"><span>Nov</span><b>8–9</b></div><div><h2 id="checkpoint-1">Checkpoint 1: Initial System Design</h2><p class="ms-when">November 8–9, 2026</p></div></header>
+
+<h3 id="cp1-architecture">Initial system architecture</h3>
+<p>Following the Design Review, we began translating our kitchen concept into a more detailed electrical and software design. We developed an initial KiCad schematic covering the core hardware components and explored both DC motor and servo configurations for actuation.</p>
+<p>We also created our initial set of state-machine diagrams, separating the overall game progression from the individual Fridge, Mixer, and Oven subsystems. This approach allowed us to organize the game into distinct activities while coordinating transitions and user interactions through the main game state machine.</p>
+<p>Alongside these designs, we expanded our preliminary Bill of Materials to identify the components required for construction, assess availability, and track project costs.</p>
+
+<h3 id="cp1-prototyping">Early prototyping &amp; feedback</h3>
+<p>In parallel with the initial system design, we began prototyping critical components. We developed an early CAD model and 3D-printed prototype of the treat dispenser. During our checkpoint discussion, we received feedback on preventing treats from flipping over during dispensing, highlighting an important consideration for the dispenser's mechanical design.</p>
+
+<h3 id="cp1-challenges">Early technical challenges</h3>
+<p>One of our first software challenges was developing the LCD hardware abstraction layer (HAL) to communicate with the graphical displays. This required interpreting the LCD controller's datasheet, understanding its initialization sequence, and implementing command and pixel-data transfers over SPI.</p>
+<p>We also planned how to interface two LCDs using a single PIC32 SPI module, sharing the communication lines while assigning each display its own chip-select signal. At this stage, we were still working on bringing up the first display and establishing reliable communication, laying the groundwork for the kitchen and fridge interfaces developed in later checkpoints.</p>
+<figure class="fig dev-photo"><div class="frame zoomable"><img src="img/checkpoints/cp1-lcd-hello-world.jpg" width="750" height="1000" alt="Graphical LCD on a breadboard setup showing &quot;Hello World!&quot;, a highlighted welcome line, and a row of test characters" loading="lazy"></div><figcaption>Initial LCD bring-up demonstrating SPI communication, text rendering, and font testing.</figcaption></figure>
+
+<p class="ref-links"><span>Related engineering:</span> <a href="electrical.html#schematic">Electrical Schematics</a> <a href="software.html#game-service">Software State Machines</a></p>
+</section>
+
+<section class="ms">
+<header class="ms-head"><div class="ms-cal" aria-hidden="true"><span>Nov</span><b>13</b></div><div><h2 id="checkpoint-2">Checkpoint 2: Functional Prototyping</h2><p class="ms-when">November 13, 2026</p></div></header>
+
+<h3 id="cp2-development">Hardware &amp; software development</h3>
+<p>By Checkpoint 2, we had made significant progress in bringing our initial hardware and software designs to life. We successfully implemented code to control the positional servo motor and completed the LCD hardware abstraction layer (HAL), enabling graphical rendering on the kitchen display, including text, fonts, and bitmap images. We also established the initial joystick and button HALs to process user inputs.</p>
+<p>On the software side, we integrated the event-driven framework and developed the initial game state machine. Using button events, we could transition through the main game states: Idle, Fridge, Mixer, Oven, Results, and back to Idle.</p>
+
+<h3 id="cp2-mechanical">Mechanical prototyping</h3>
+<p>In parallel with hardware and software development, we designed and 3D-printed the fridge housing, incorporating a hinged door and an opening for the dedicated fridge LCD. This marked an important step toward turning our initial kitchen concept into a physical assembly.</p>
+
+<div class="dev-media" aria-label="Checkpoint 2 development media">
+  <figure>
+    <div class="dev-frame"><video controls preload="metadata" playsinline width="720" height="1280" poster="img/checkpoints/cp2-demo-poster.jpg"><source src="media/cp2-bitmap-joystick-demo.mp4" type="video/mp4">Your browser cannot play this video. <a href="media/cp2-bitmap-joystick-demo.mp4">Download it</a>.</video></div>
+    <figcaption>Checkpoint 2 demonstration: bitmap graphics rendering on the kitchen display, connected to joystick and button input.</figcaption>
+  </figure>
+  <figure>
+    <div class="dev-frame frame zoomable"><img src="img/checkpoints/cp2-fridge-housing.jpg" width="825" height="1100" alt="Silver 3D-printed fridge housing with hinge knuckles on the left side, a rectangular LCD window, and a lower compartment" loading="lazy"></div>
+    <figcaption>Initial 3D-printed fridge housing with a hinged door and dedicated LCD opening.</figcaption>
+  </figure>
+</div>
+
+<h3 id="cp2-demonstration">Checkpoint demonstration</h3>
+<p>For the checkpoint, we demonstrated basic user-input handling, servo actuation, graphical display functionality, and software state transitions. Although the framework could navigate through the complete game sequence, the individual cooking stations had not yet been implemented with their full gameplay functionality.</p>
+<p>This checkpoint established the foundation for integrating the subsystem behaviors, sensors, and timing logic required for the complete game.</p>
+
+<p class="ref-links"><span>Related engineering:</span> <a href="software.html#game-service">Software State Machines</a> <a href="software.html#display">Display Software</a> <a href="mechanical.html#fridge">Fridge Construction</a></p>
+</section>
+
+<section class="ms">
+<header class="ms-head"><div class="ms-cal" aria-hidden="true"><span>Nov</span><b>17</b></div><div><h2 id="checkpoint-3">Checkpoint 3: System Integration</h2><p class="ms-when">November 17, 2026</p></div></header>
+
+<h3 id="cp3-gameplay">Integrated gameplay</h3>
+<p>By Checkpoint 3, we had successfully integrated the individual subsystems into a complete, playable game. Players could begin the game using the action button, open the fridge door to trigger the IR sensor, and select ingredients and quantities through the fridge LCD using the joystick and action button.</p>
+<p>Once ingredient selection was completed, players could activate the mixer, causing a servo motor to rotate the mixing bowl. The game then progressed to the oven, where players started the baking timer and attempted to stop it during the yellow, green, or red phase. The game evaluated the player's performance and dispensed a treat when the required scoring conditions were met.</p>
+<p>This marked our first demonstration of the complete cooking sequence, with sensing, event-driven software, graphical displays, timing, and electromechanical actuation working together.</p>
+
+<h3 id="cp3-physical">Physical integration &amp; remaining work</h3>
+<p>Alongside software integration, we made significant progress assembling the physical kitchen. The fridge housing incorporated both its LCD and IR door sensor, while the mixer and oven mechanisms were installed and operational. We also completed the treat dispenser, including a chute that directed the dispensed treat into the oven.</p>
+<p>At this stage, the kitchen display, joystick, and action button remained connected externally for testing rather than installed in their final positions. With the core gameplay and mechanical subsystems functioning, our remaining work focused on mounting these components, organizing the wiring, and refining the kitchen's appearance and user experience in preparation for the final showcase.</p>
+<figure class="fig dev-photo"><div class="frame zoomable"><img src="img/checkpoints/cp3-kitchen-prototype.jpg" width="900" height="1200" alt="Miniature kitchen prototype on a lab bench: grey fridge, stand mixer, sink counter with a yellow button, oven, wall cabinets, and a joystick and button panel on a wood-look floor" loading="lazy"></div><figcaption>Checkpoint 3 prototype (November 17, 2026). The miniature kitchen during physical integration, prior to final display installation and finishing touches.</figcaption></figure>
+</section>
+
+<section class="ms ms-challenges"><span id="integration" class="anchor-target"></span>
+<header class="ms-head"><div class="ms-cal" aria-hidden="true"><span>Nov</span><b>17–18</b></div><div><h2 id="final-integration">Final Integration Challenges</h2><p class="ms-when">November 17–18, 2026</p></div></header>
+<p>As we approached the final showcase, integrating all our electronics into the physical kitchen introduced some of our most difficult debugging challenges.</p>
+
+<div class="saga">
+<h3 id="lcd-disaster">The Great LCD Disaster</h3>
+<p>Just when we thought we were approaching the finish line, disaster struck. Shortly after Checkpoint 3, we accidentally supplied too high a voltage to both LCD displays, leaving them completely unresponsive. With the final showcase rapidly approaching, losing both displays threatened the functionality of our entire game.</p>
+<p class="saga-beat">Enter Karl, our last hope.</p>
+<p>Fortunately, Karl helped us discover that the displays themselves had survived! The excessive voltage had damaged the onboard voltage regulators rather than the LCD controllers. With his guidance, we desoldered the damaged regulators and bridged the appropriate connections at U1 to bypass them. Once supplied directly with a regulated 3.3 V, both displays came back to life.</p>
+<p>We then adjusted our power distribution setup to use a separate 3.3 V supply capable of delivering sufficient current to operate the displays reliably.</p>
+<p>What initially appeared to be a catastrophic failure became one of our most memorable troubleshooting experiences and a valuable lesson in understanding power regulation, supply requirements, and the circuitry behind our components.</p>
+</div>
+
+<div class="saga">
+<h3 id="wiring-nightmare">The Wiring Nightmare</h3>
+<p>As the individual subsystems were integrated, the growing number of wires and components made our breadboard setup increasingly difficult to manage. Some resistor leads had not been trimmed close enough to the breadboard, leaving exposed conductors that could touch neighboring connections.</p>
+<p>These unintended contacts caused intermittent behavior that was difficult to trace. In one particularly frustrating instance, the fridge ingredient-selection sequence stopped functioning correctly because the IR door sensor's connections were contacting other wires, interfering with reliable door detection.</p>
+<p>Because these problems appeared only after integrating components that had previously worked independently, identifying their causes required lengthy debugging sessions. We had to inspect physical connections and troubleshoot interactions between subsystems rather than assuming the issue originated in the software.</p>
+<p>These experiences reinforced the importance of careful wiring practices, properly trimmed component leads, secure connections, and systematic testing as hardware systems become more complex.</p>
+</div>
+</section>
+
+<section class="ms ms-final">
+<header class="ms-head"><div class="ms-cal" aria-hidden="true"><span>Nov</span><b>18</b></div><div><h2 id="showcase">Final Grading &amp; Showcase</h2><p class="ms-when">November 18, 2026</p></div></header>
+
+<h3 id="final-assembly">Final assembly &amp; refinements</h3>
+<p>Following Checkpoint 3, we completed the physical assembly of Gobble Gobbles' Kitchen, mounting the remaining displays, controls, and electronics into the kitchen housing. During installation, we discovered that the joystick housing restricted its range of motion. To accommodate this limitation, we adjusted the minimum and maximum ADC values used to interpret joystick movement.</p>
+<p>We also added the finishing touches to improve gameplay and user experience. These included the GobbleWatch, which displayed the elapsed game time, an overall game timeout, additional scoring logic, and Chef Gobbles' dialogue for different gameplay outcomes. We incorporated a reset button and completed aesthetic details, including the kitchen backsplash.</p>
+
+<h3 id="gameplay-testing">Final testing &amp; showcase</h3>
+<p>Before grading, we repeatedly played through the complete game to identify and resolve potential bugs, unexpected behavior, and issues with gameplay flow. These tests helped us verify the interactions between stations, scoring, timing, and reset behavior.</p>
+<p>With the kitchen fully assembled and tested, we presented Gobble Gobbles' Kitchen at the final grading session before moving it to the public showcase, where visitors could experience the interactive cooking game for themselves.</p>
+
+<p class="ref-links"><a href="index.html#gallery">See the Finished Kitchen &amp; Showcase</a></p>
+</section>
+
+    <nav class="prevnext" aria-label="Report pages" style="padding-bottom:0"><a class="btn ghost small" href="function.html">← 1. Function</a><a class="btn small" href="mechanical.html">3. Mechanical Design →</a></nav>
+  </article>
+</div>
+<script src="js/site.js"></script>
+</body>
+</html>

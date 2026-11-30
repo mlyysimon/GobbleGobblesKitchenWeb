@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gems of Wisdom · GobbleGobbleGadgets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="wisdom">
+<header class="report-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="engineering.html">Engineering Report</a> / Gems of Wisdom</div>
+    <h1>Gems of Wisdom for Future 218ers</h1>
+    <p class="lede">What we learned building Gobble Gobbles' Kitchen, and the advice we would give the next ME218A teams.</p>
+  </div>
+</header>
+<div class="wrap report-wrap">
+  <aside class="toc" aria-label="Table of contents"></aside>
+  <article class="report" id="main">
+
+<p class="callout" style="margin-top:0">Each gem is one takeaway with a short explanation. Gems marked <span class="ex">Example content</span> are illustrations of the format; replace them with the team's own.</p>
+<section>
+<h2 id="technical">Major technical lessons</h2>
+<div class="gem"><h3>Design display code around partial redraws</h3><p><span class="ex">Example content</span> Redrawing a whole screen over SPI is slow enough to feel. Update only what changed (a tile, a phase indicator, a score) and measure redraw times early. See <a href="software.html#partial-redraw">graphics and screen updates</a>.</p></div>
+<div class="gem"><h3>Debounce every mechanical input in one place</h3><p><span class="ex">Example content</span> Buttons bounce. Filtering in the Button HAL means every service receives one clean <code>ES_BUTTON</code> per press. See <a href="software.html#hal">hardware abstraction</a>.</p></div>
+<h3 id="lesson-format">Worked example</h3>
+<div class="lesson"><div><b>Problem</b><span class="ex">Example content</span> A single confirm press sometimes added an ingredient twice.</div><div><b>Investigation</b>A scope on the button line showed contact bounce.</div><div><b>Solution</b>Debounce in the Button HAL.</div><div><b>Lesson</b>Handle bounce once, below the services.</div></div>
+<div class="gem"><h3>[Technical gem]</h3><p>[Explanation]</p></div>
+</section>
+<section>
+<h2 id="project-management">Project management lessons</h2>
+<div class="gem"><h3>[Gem about planning and scheduling]</h3><p>[Explanation]</p></div>
+<div class="gem"><h3>[Gem about dividing work across the team]</h3><p>[Explanation]</p></div>
+</section>
+<section>
+<h2 id="integration-advice">Integration and debugging advice</h2>
+<div class="gem"><h3>Integrate early, one station at a time</h3><p><span class="ex">Example content</span> Adding stations to a running game one by one, and re-checking earlier stations after each, turns one huge debugging session into several small ones. See <a href="process.html#integration">final integration</a>.</p></div>
+<div class="gem"><h3>[Debugging gem]</h3><p>[Explanation]</p></div>
+</section>
+<section>
+<h2 id="recommendations">Hardware and software recommendations</h2>
+<h3 id="hardware-recs">Hardware</h3>
+<div class="gem"><h3>[Hardware recommendation]</h3><p>[Explanation]</p></div>
+<h3 id="software-recs">Software</h3>
+<div class="gem"><h3>Draw the state machines before writing code</h3><p><span class="ex">Example content</span> A state diagram per service makes events and guards explicit and gives the team a shared reference. See <a href="software.html#game-service">GameService</a>.</p></div>
+</section>
+<section>
+<h2 id="worked-well">What worked well</h2>
+<ul><li>[What worked well]</li><li>[What worked well]</li></ul>
+</section>
+<section>
+<h2 id="change">What we would change</h2>
+<div class="table-wrap"><table class=stack><caption>Limitations and changes</caption><thead><tr><th>Limitation</th><th>Effect</th><th>What we would do differently</th></tr></thead><tbody><tr><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr></tbody></table></div>
+</section>
+<section>
+<h2 id="advice">Advice for future ME218A students</h2>
+<ul><li>[Advice]</li><li>[Advice]</li><li>[Advice]</li></ul>
+</section>
+
+    <nav class="prevnext" aria-label="Report pages" style="padding-bottom:0"><a class="btn ghost small" href="software.html">← 5. Software Design</a><a class="btn small" href="engineering.html">Report contents →</a></nav>
+  </article>
+</div>
+<script src="js/site.js"></script>
+</body>
+</html>

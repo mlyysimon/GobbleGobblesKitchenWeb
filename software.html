@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Design · GobbleGobbleGadgets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="software">
+<header class="report-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="engineering.html">Engineering Report</a> / Software Design</div>
+    <h1>Software Design</h1>
+    <p class="lede">How the game is programmed and coordinated: event-driven architecture, every service state machine, event checkers, display software, hardware abstraction, and full header and code listings.</p>
+  </div>
+</header>
+<div class="wrap report-wrap">
+  <aside class="toc" aria-label="Table of contents"></aside>
+  <article class="report" id="main">
+
+<div class="callout warn"><b>About this page.</b> Service, function and event names that appear in the project brief (for example <code>GameService</code>, <code>CheckDoor()</code>, <code>ES_DOOR_OPEN</code>) are used as given. State names, other event names and all pseudocode are <b>illustrative drafts</b> to show the layout; replace them with the verified implementation.</div>
+
+<section>
+<h2 id="architecture">Software architecture</h2>
+<p>The kitchen's firmware is organized as a set of cooperating <b>services</b> running on an event-driven framework. Each service owns one job, holds its own state, and only runs when an event is posted to it. Nothing busy-waits: waiting for a motor, a door or the player is expressed as "stay in this state until the right event arrives."</p>
+<figure class="fig wide"><div class="frame zoomable"><svg viewBox="0 0 760 300" role="img" aria-label="Service hierarchy">
+<style>.n{fill:#fff;stroke:#603D2C;stroke-width:2.5}.tx{font:600 14px 'JetBrains Mono',monospace;fill:#3F271C}</style>
+<rect class="n" x="280" y="20" width="200" height="50" rx="10" style="fill:#F4C987"/><text x="380" y="51" text-anchor="middle" class="tx">GameService</text>
+<g><rect class="n" x="20" y="130" width="160" height="50" rx="10" style="fill:#E3ECD9"/><text x="100" y="161" text-anchor="middle" class="tx">FridgeService</text><path d="M380 70 L100 130" stroke="#BD6D3E" stroke-width="2" fill="none"/><rect class="n" x="210" y="130" width="160" height="50" rx="10" style="fill:#E3ECD9"/><text x="290" y="161" text-anchor="middle" class="tx">MixerService</text><path d="M380 70 L290 130" stroke="#BD6D3E" stroke-width="2" fill="none"/><rect class="n" x="400" y="130" width="160" height="50" rx="10" style="fill:#E3ECD9"/><text x="480" y="161" text-anchor="middle" class="tx">OvenService</text><path d="M380 70 L480 130" stroke="#BD6D3E" stroke-width="2" fill="none"/><rect class="n" x="590" y="130" width="160" height="50" rx="10" style="fill:#E3ECD9"/><text x="670" y="161" text-anchor="middle" class="tx">TreatService</text><path d="M380 70 L670 130" stroke="#BD6D3E" stroke-width="2" fill="none"/></g>
+<rect class="n" x="60" y="230" width="300" height="46" rx="10"/><text x="210" y="259" text-anchor="middle" class="tx">KitchenDisplay · FridgeDisplay</text>
+<rect class="n" x="400" y="230" width="300" height="46" rx="10" stroke-dasharray="6 4"/><text x="550" y="259" text-anchor="middle" class="tx">Event checkers → post events</text>
+</svg></div><figcaption>Service hierarchy. GameService sequences the game; one service per station handles the details; display modules and event checkers sit underneath. <span class="ex">Illustrative draft</span></figcaption></figure>
+
+<h3 id="framework">Event-driven framework</h3>
+<p>The framework repeatedly does two things: it calls every <b>event checker</b>, and it delivers queued events to the services that should receive them. A service's run function receives one event, updates its state machine, possibly posts new events, and returns immediately. Because every handler is short, the kitchen stays responsive even while the mixer servo moves and the oven phase display updates.</p>
+<p>[Add the specific framework version used, how services are registered, and queue sizes.]</p>
+
+<h3 id="events">Event distribution</h3>
+<div class="table-wrap"><table class=stack><caption>Events used across the kitchen <span class="ex">Example content</span></caption><thead><tr><th>Event</th><th>Posted by</th><th>Received by</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ES_DOOR_OPEN</code></td><td><code>CheckDoor()</code></td><td><code>FridgeService</code></td><td>IR sensor reports the fridge door opened</td></tr><tr><td><code class="tbd">ES_DOOR_CLOSED</code></td><td><code>CheckDoor()</code></td><td><code>FridgeService</code></td><td>IR sensor reports the door closed</td></tr><tr><td><code class="tbd">ES_JOYSTICK</code></td><td><code>CheckJoystick()</code></td><td><code>FridgeService</code></td><td>Joystick moved to a new direction; parameter holds the direction</td></tr><tr><td><code>ES_BUTTON</code></td><td>Button event checker</td><td>Active service</td><td>A debounced button press; parameter identifies the button</td></tr><tr><td><code>ES_TIMEOUT</code></td><td>Framework timers</td><td>Timer owner</td><td>A service timer expired</td></tr><tr><td><code class="tbd">ES_STATION_DONE</code></td><td>Station services</td><td><code>GameService</code></td><td>A station finished; parameter carries its result</td></tr></tbody></table></div>
+
+<h3 id="timers">Timers</h3>
+<p>Every timed behavior (the 20 s and 100 s game timeouts, mixing time, oven phases, typewriter text, dispenser motion) uses framework timers. A service starts a timer on entry to a state and receives <code>ES_TIMEOUT</code> when it expires. The oven's zone lengths come straight from the design: yellow 4 s, green 2 s, red 4 s.</p>
+<div class="table-wrap"><table class=stack><caption>Timer allocation <span class="ex">Example content</span></caption><thead><tr><th>Timer</th><th>Owner</th><th>Duration</th><th>Purpose</th></tr></thead><tbody><tr><td>Inactivity timer</td><td><code>GameService</code></td><td>20 s</td><td>Reset after 20 s without player input</td></tr><tr><td>Game timer</td><td><code>GameService</code></td><td>100 s</td><td>Reset when the overall game limit is exceeded</td></tr><tr><td>Commentary timer</td><td><code>GameService</code></td><td class=tbd>TBD</td><td>Chef Gobbles' increasingly impatient lines</td></tr><tr><td>Mix timer</td><td><code>MixerService</code></td><td class=tbd>TBD</td><td>Length of the servo mixing motion</td></tr><tr><td>Oven zone timer</td><td><code>OvenService</code></td><td>4 s / 2 s / 4 s</td><td>Yellow, green and red zones</td></tr><tr><td>Phase display update</td><td><code>OvenService</code></td><td class=tbd>TBD</td><td>Refresh of the oven phase shown on the Kitchen LCD</td></tr><tr><td>Typewriter</td><td><code>KitchenDisplay</code></td><td class=tbd>TBD</td><td>Delay between characters</td></tr><tr><td>Dispense timer</td><td><code>TreatService</code></td><td class=tbd>TBD</td><td>Actuator travel time</td></tr><tr><td>Results timer</td><td><code>GameService</code></td><td class=tbd>TBD</td><td>How long the score stays up before reset when no treat is earned</td></tr></tbody></table></div>
+
+<h3 id="pattern">How hardware and software connect</h3>
+<p>Every station follows the same pattern:</p>
+      <ol>
+        <li><b>Hardware</b> produces a signal (a beam breaks, a voltage changes, a button closes).</li>
+        <li>A <b>HAL function</b> reads it in a hardware-independent way.</li>
+        <li>An <b>event checker</b> notices a change and posts an event.</li>
+        <li>A <b>station service</b> reacts in its state machine, perhaps starting a timer or driving an output.</li>
+        <li>When the station finishes, it posts an event to <b>GameService</b>, which moves the game on.</li>
+      </ol>
+      
+<h3 id="hal-layers">Hardware abstraction layers</h3>
+<p>Services never touch registers directly. They call small HAL modules (Button, Joystick, IR and SPI) so that the game logic reads like the game, and hardware changes stay contained in one file. See <a href="#hal">Hardware interfaces</a> below.</p>
+</section>
+
+<section>
+<h2 id="game-service">GameService: the main state machine</h2>
+<div class="srv-card"><div><b>Responsibility</b>Sequence the stations, keep score, reset for the next player.</div><div><b>Talks to</b>All station services, <code>KitchenDisplay</code>.</div><div><b>Try it</b><a class="play-link" href="play.html#welcome"><span data-icon="welcome"></span>Start a run</a></div></div>
+<figure class="fig wide"><div class="frame zoomable"><svg viewBox="0 0 900 380" role="img" aria-label="GameService state diagram">
+<defs><marker id="mGameServices" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#603D2C"/></marker></defs>
+<path d="M230 95 Q308 95 400 95" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mGameServices)"/>
+<rect x="243" y="75" width="136" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="311" y="91" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_BUTTON (start)</text>
+<text x="311" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ start timers</text>
+<path d="M550 95 Q635 95 720 95" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mGameServices)"/>
+<rect x="589" y="84" width="92" height="23" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="635" y="100" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">fridge done</text>
+<path d="M795 120 Q795 205 795 290" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mGameServices)"/>
+<rect x="752" y="194" width="85" height="23" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="795" y="210" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">mixer done</text>
+<path d="M720 315 Q640 315 570 315" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mGameServices)"/>
+<rect x="593" y="295" width="100" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="642" y="311" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">oven result</text>
+<text x="642" y="328" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ show score</text>
+<path d="M400 315 Q312 315 230 315" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mGameServices)"/>
+<rect x="260" y="295" width="107" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="314" y="311" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">treat earned</text>
+<text x="314" y="328" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ ES_DISPENSE</text>
+<path d="M140 290 Q140 205 140 120" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mGameServices)"/>
+<rect x="94" y="185" width="92" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="140" y="201" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">treat done</text>
+<text x="140" y="218" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ reset all</text>
+<path d="M446 290 Q312 205 179 120" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mGameServices)"/>
+<rect x="274" y="195" width="158" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="352" y="211" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">no treat: ES_TIMEOUT</text>
+<text x="352" y="228" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ reset all</text>
+<rect x="50" y="70" width="180" height="50" rx="25" fill="#F4C987" stroke="#603D2C" stroke-width="2.5"/>
+<text x="140" y="100" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">WaitingToStart</text>
+<rect x="400" y="70" width="150" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
+<text x="475" y="100" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">AtFridge</text>
+<rect x="720" y="70" width="150" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
+<text x="795" y="100" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">AtMixer</text>
+<rect x="50" y="290" width="180" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
+<text x="140" y="320" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Dispensing</text>
+<rect x="400" y="290" width="170" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
+<text x="485" y="320" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">ShowingResults</text>
+<rect x="720" y="290" width="150" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
+<text x="795" y="320" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">AtOven</text>
+<circle cx="16" cy="95.0" r="7" fill="#603D2C"/><path d="M23 95.0 H48" stroke="#603D2C" stroke-width="2" marker-end="url(#mGameServices)"/>
+</svg></div><figcaption>GameService state diagram. From every active state, an inactivity timeout (20 s) or the overall game timeout (100 s) resets the game to WaitingToStart; those transitions are omitted from the drawing for clarity. <span class="ex">Illustrative draft</span> [Insert actual GameService state-machine diagram]</figcaption></figure>
+<div class="table-wrap"><table class=stack><caption>GameService states <span class="ex">Example content</span></caption><thead><tr><th>State</th><th>Kitchen LCD shows</th><th>Leaves on</th><th>Action on exit</th></tr></thead><tbody><tr><td>WaitingToStart</td><td>Welcome screen</td><td><code>ES_BUTTON</code> (start/action)</td><td>Clear score; start 20 s inactivity and 100 s game timers; wake FridgeService</td></tr><tr><td>AtFridge</td><td>Chef's instructions</td><td>Fridge done event</td><td>Store selection, wake MixerService</td></tr><tr><td>AtMixer</td><td>Mixing prompt</td><td>Mixer done event</td><td>Wake OvenService</td></tr><tr><td>AtOven</td><td>Current oven phase</td><td>Oven result event</td><td>Add oven score, show final score</td></tr><tr><td>ShowingResults</td><td>Final score, Chef reaction</td><td>Treat earned, or results timeout</td><td>Request a treat, or reset all services</td></tr><tr><td>Dispensing</td><td>Final score</td><td>Treat done event</td><td>Reset all services</td></tr><tr><td>Any active state</td><td>(unchanged)</td><td><code>ES_TIMEOUT</code> from the 20 s inactivity or 100 s game timer</td><td>Reset all services</td></tr></tbody></table></div>
+<div class="code"><div class="code-head"><span>GameService run function · Pseudocode</span><button class="copy">Copy</button></div><pre><code style="background:none;border:0;padding:0"><span class="c">// Two independent timeouts reset the game from any active state.</span>
+<span class="k">ON</span> <span class="e">ES_TIMEOUT</span>(inactivityTimer) OR <span class="e">ES_TIMEOUT</span>(gameTimer):     <span class="c">// 20 s idle, 100 s total</span>
+    ResetGame()
+<span class="k">ON</span> any player input event:  <span class="k">START</span> inactivityTimer(20 s)      <span class="c">// restart the idle clock</span>
+<span class="k">ON</span> <span class="e">ES_TIMEOUT</span>(commentTimer): KitchenDisplay_NextImpatientLine(); <span class="k">START</span> commentTimer
+
+<span class="k">SWITCH</span> currentState
+    <span class="k">CASE</span> WaitingToStart:
+        <span class="k">ON</span> <span class="e">ES_BUTTON</span>(start): score = 0
+                             <span class="k">START</span> gameTimer(100 s); <span class="k">START</span> inactivityTimer(20 s); <span class="k">START</span> commentTimer
+                             <span class="k">POST</span> <span class="e">ES_START</span> TO FridgeService
+                             currentState = AtFridge
+    <span class="k">CASE</span> AtFridge:
+        <span class="k">ON</span> <span class="e">ES_STATION_DONE</span>(fridge, selection):
+                             score += ScoreSelection(selection)
+                             <span class="k">POST</span> <span class="e">ES_START</span> TO MixerService
+                             currentState = AtMixer
+    <span class="k">CASE</span> AtMixer:
+        <span class="k">ON</span> <span class="e">ES_STATION_DONE</span>(mixer):  <span class="k">POST</span> <span class="e">ES_START</span> TO OvenService; currentState = AtOven
+    <span class="k">CASE</span> AtOven:
+        <span class="k">ON</span> <span class="e">ES_STATION_DONE</span>(oven, phase):
+                             score += ScoreZone(phase)
+                             KitchenDisplay_ShowResults(score)
+                             <span class="k">IF</span> fridgePerfect AND (phase == GREEN OR phase == YELLOW)
+                                 <span class="k">POST</span> <span class="e">ES_DISPENSE</span> TO TreatService    <span class="c">// treat earned</span>
+                                 currentState = Dispensing
+                             <span class="k">ELSE</span>
+                                 <span class="k">START</span> resultsTimer                  <span class="c">// no treat</span>
+                                 currentState = ShowingResults
+                             <span class="k">END IF</span>
+    <span class="k">CASE</span> Dispensing:
+        <span class="k">ON</span> <span class="e">ES_STATION_DONE</span>(treat):   ResetGame()
+    <span class="k">CASE</span> ShowingResults:
+        <span class="k">ON</span> <span class="e">ES_TIMEOUT</span>(resultsTimer): ResetGame()
+<span class="k">END SWITCH</span>
+
+<span class="k">FUNCTION</span> ResetGame()
+    <span class="k">STOP</span> all game timers
+    <span class="k">POST</span> <span class="e">ES_RESET</span> TO all services
+    KitchenDisplay_ShowWelcome()
+    currentState = WaitingToStart
+<span class="k">END FUNCTION</span></code></pre></div>
+<h3 id="scoring">Scoring and reset</h3>
+<p>The game evaluates ingredient selections, quantities and oven timing (see <a href="function.html#scoring">Function</a>). [Add the point values used for each.]</p>
+<p>A treat is dispensed only when one of two conditions is met: a perfect score across all scoring components, or a perfect fridge score combined with stopping the oven during the yellow phase. Because a perfect overall score requires a green-phase stop, the check reduces to <i>perfect fridge AND (green OR yellow)</i>, as in the pseudocode above. If neither condition is met, the game ends without dispensing a treat.</p>
+<h3 id="timeouts">Timeouts and reset</h3>
+<p>Two independent timeouts protect the kitchen from abandoned games: <b>20 seconds of inactivity</b> and the <b>100-second overall game limit</b>. Either one resets the game to its initial state. The running game timer also drives Chef Gobbles' increasingly impatient commentary. After results (and a treat, when earned), every service returns to idle and the Kitchen LCD shows the welcome screen for the next player.</p>
+</section>
+
+<section>
+<h2 id="fridge-service">FridgeService</h2>
+<div class="srv-card"><div><b>Responsibility</b>Run ingredient selection while the door is open.</div><div><b>Inputs</b>IR door sensor, joystick, quantity slider, confirm button.</div><div><b>Try it</b><a class="play-link" href="play.html#fridge"><span data-icon="fridge"></span>Open the virtual fridge</a></div></div>
+<figure class="fig wide"><div class="frame zoomable"><svg viewBox="0 0 740 410" role="img" aria-label="FridgeService state diagram">
+<defs><marker id="mFridgeServic" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#603D2C"/></marker></defs>
+<path d="M180 160 Q338 125 480 157" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mFridgeServic)"/>
+<rect x="284" y="122" width="100" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="334" y="138" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_DOOR_OPEN</text>
+<text x="334" y="155" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ show shelf</text>
+<path d="M480 197 Q338 235 180 193" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mFridgeServic)"/>
+<rect x="222" y="195" width="224" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="334" y="211" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">door closed [basket not full]</text>
+<text x="334" y="228" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ show reminder</text>
+<path d="M528 150 C518 80 602 80 592 150" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mFridgeServic)"/>
+<rect x="452" y="75" width="216" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="560" y="91" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">joystick event / move cursor</text>
+<text x="560" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_BUTTON / save pick</text>
+<path d="M560 200 Q560 265 560 330" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mFridgeServic)"/>
+<rect x="463" y="245" width="194" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="560" y="261" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">door closed [basket full]</text>
+<text x="560" y="278" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ post fridge done</text>
+<path d="M498 330 Q338 265 177 200" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mFridgeServic)"/>
+<rect x="303" y="254" width="48" height="23" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="328" y="270" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">reset</text>
+<rect x="50" y="150" width="130" height="50" rx="25" fill="#F4C987" stroke="#603D2C" stroke-width="2.5"/>
+<text x="115" y="180" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Idle</text>
+<rect x="480" y="150" width="160" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
+<text x="560" y="180" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Selecting</text>
+<rect x="480" y="330" width="160" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
+<text x="560" y="360" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Done</text>
+<circle cx="16" cy="175.0" r="7" fill="#603D2C"/><path d="M23 175.0 H48" stroke="#603D2C" stroke-width="2" marker-end="url(#mFridgeServic)"/>
+</svg></div><figcaption>FridgeService state diagram, including the guard that keeps the player shopping until the basket is full. <span class="ex">Illustrative draft</span> [Insert actual FridgeService state-machine diagram]</figcaption></figure>
+<h3 id="fridge-transitions">State transitions and event handling</h3>
+<ul>
+<li><b>Idle → Selecting</b> on <code>ES_DOOR_OPEN</code>: turn on the shelf display and draw the cursor.</li>
+<li><b>Selecting, joystick event</b>: move the cursor within the grid; <code>FridgeDisplay</code> redraws only the old and new tiles.</li>
+<li><b>Selecting, <code>ES_BUTTON</code></b>: save the highlighted ingredient with the current quantity reading.</li>
+<li><b>Door closed with an incomplete basket</b>: stay put and show a reminder (the guard fails).</li>
+<li><b>Door closed with a full basket</b>: post the selection to <code>GameService</code>.</li>
+</ul>
+<div class="code"><div class="code-head"><span>FridgeService run function · Pseudocode</span><button class="copy">Copy</button></div><pre><code style="background:none;border:0;padding:0"><span class="k">SWITCH</span> currentState
+    <span class="k">CASE</span> Idle:
+        <span class="k">ON</span> <span class="e">ES_DOOR_OPEN</span>:
+            FridgeDisplay_ShowShelf(cursor)
+            currentState = Selecting
+    <span class="k">CASE</span> Selecting:
+        <span class="k">ON</span> <span class="e">ES_JOYSTICK</span>(dir):
+            old = cursor; cursor = MoveCursor(cursor, dir)
+            FridgeDisplay_RedrawTiles(old, cursor)      <span class="c">// partial redraw</span>
+        <span class="k">ON</span> <span class="e">ES_BUTTON</span>(confirm):
+            qty = MapToQuantity(ReadQuantitySlider())
+            SaveOrUpdate(selection, cursor, qty)
+            FridgeDisplay_UpdateBasket(selection)
+        <span class="k">ON</span> <span class="e">ES_DOOR_CLOSED</span>:
+            <span class="k">IF</span> Count(selection) &lt; REQUIRED
+                KitchenDisplay_Say(&quot;Not finished shopping!&quot;)
+                currentState = Idle                       <span class="c">// wait for the door to reopen</span>
+            <span class="k">ELSE</span>
+                <span class="k">POST</span> <span class="e">ES_STATION_DONE</span>(fridge, selection) TO GameService
+                currentState = Done
+            <span class="k">END IF</span>
+<span class="k">END SWITCH</span></code></pre></div>
+<h3 id="fridge-notes">Implementation notes</h3>
+<p>[Add notes on debouncing the IR sensor, how the quantity reading is filtered, and how the ingredient bitmaps are stored.]</p>
+<p>See the hardware side in <a href="electrical.html#ir-sensor">IR sensor circuit</a> and <a href="electrical.html#joystick">joystick and ADC</a>.</p>
+</section>
+
+<section>
+<h2 id="mixer-service">MixerService</h2>
+<div class="srv-card"><div><b>Responsibility</b>Rotate the mixing bowl with a servo to simulate mixing.</div><div><b>Inputs / outputs</b>Mixer button in; mixer servo out.</div><div><b>Try it</b><a class="play-link" href="play.html#mixer"><span data-icon="mixer"></span>Run the virtual mixer</a></div></div>
+<figure class="fig"><div class="frame zoomable"><svg viewBox="0 0 700 220" role="img" aria-label="MixerService state diagram">
+<defs><marker id="mMixerService" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#603D2C"/></marker></defs>
+<path d="M210 88 Q340 55 460 86" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mMixerService)"/>
+<rect x="237" y="51" width="202" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="338" y="67" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_BUTTON</text>
+<text x="338" y="84" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ start servo, start timer</text>
+<path d="M460 124 Q340 155 210 122" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mMixerService)"/>
+<rect x="248" y="119" width="180" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="338" y="135" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_TIMEOUT</text>
+<text x="338" y="152" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ stop servo, post done</text>
+<rect x="80" y="80" width="130" height="50" rx="25" fill="#F4C987" stroke="#603D2C" stroke-width="2.5"/>
+<text x="145" y="110" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Idle</text>
+<rect x="460" y="80" width="150" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
+<text x="535" y="110" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Mixing</text>
+<circle cx="46" cy="105.0" r="7" fill="#603D2C"/><path d="M53 105.0 H78" stroke="#603D2C" stroke-width="2" marker-end="url(#mMixerService)"/>
+</svg></div><figcaption>MixerService state diagram. <span class="ex">Illustrative draft</span> [Insert actual MixerService state-machine diagram]</figcaption></figure>
+<div class="code"><div class="code-head"><span>MixerService run function · Pseudocode</span><button class="copy">Copy</button></div><pre><code style="background:none;border:0;padding:0"><span class="k">SWITCH</span> currentState
+    <span class="k">CASE</span> Idle:
+        <span class="k">ON</span> <span class="e">ES_BUTTON</span>(mixer):
+            Servo_StartMixing()            <span class="c">// servo rotates the mixing bowl</span>
+            <span class="k">START</span> mixTimer
+            KitchenDisplay_ShowMixing()
+            currentState = Mixing
+    <span class="k">CASE</span> Mixing:
+        <span class="k">ON</span> <span class="e">ES_TIMEOUT</span>(mixTimer):
+            Servo_Stop()
+            <span class="k">POST</span> <span class="e">ES_STATION_DONE</span>(mixer) TO GameService
+            currentState = Idle
+<span class="k">END SWITCH</span></code></pre></div>
+<p>[Describe how the servo is commanded (positions, sweep pattern, timing) to rotate the bowl. Hardware: <a href="electrical.html#motors">servo interface</a>; mechanism: <a href="mechanical.html#mixer">mixer assembly</a>.]</p>
+</section>
+
+<section>
+<h2 id="oven-service">OvenService</h2>
+<div class="srv-card"><div><b>Responsibility</b>Run the oven timing game and report the phase of the oven-button press.</div><div><b>Timings</b>Yellow 4 s · Green 2 s · Red 4 s.</div><div><b>Try it</b><a class="play-link" href="play.html#oven"><span data-icon="oven"></span>Bake in the browser</a></div></div>
+<figure class="fig wide"><div class="frame zoomable"><svg viewBox="0 0 920 400" role="img" aria-label="OvenService state diagram">
+<defs><marker id="mOvenServices" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#603D2C"/></marker></defs>
+<path d="M160 75 Q222 75 280 75" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mOvenServices)"/>
+<rect x="175" y="55" width="92" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="221" y="71" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">oven button</text>
+<text x="221" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ 4 s timer</text>
+<path d="M400 75 Q460 75 520 75" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mOvenServices)"/>
+<rect x="414" y="55" width="92" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="460" y="71" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_TIMEOUT</text>
+<text x="460" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ 2 s timer</text>
+<path d="M640 75 Q698 75 760 75" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mOvenServices)"/>
+<rect x="653" y="55" width="92" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="699" y="71" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_TIMEOUT</text>
+<text x="699" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ 4 s timer</text>
+<path d="M354 100 Q415 210 476 320" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mOvenServices)"/>
+<rect x="350" y="178" width="151" height="23" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="425" y="194" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">button / underbaked</text>
+<path d="M572 100 Q535 210 498 320" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mOvenServices)"/>
+<rect x="496" y="198" width="107" height="23" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="549" y="214" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">button / best</text>
+<path d="M785 100 Q652 210 520 320" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mOvenServices)"/>
+<rect x="631" y="182" width="143" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="702" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">button / overbaked</text>
+<text x="702" y="215" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_TIMEOUT / burnt</text>
+<path d="M420 333 Q234 300 119 100" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mOvenServices)"/>
+<rect x="228" y="247" width="48" height="23" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="252" y="263" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">reset</text>
+<rect x="50" y="50" width="110" height="50" rx="25" fill="#F4C987" stroke="#603D2C" stroke-width="2.5"/>
+<text x="105" y="80" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Idle</text>
+<rect x="280" y="50" width="120" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
+<text x="340" y="80" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Yellow</text>
+<rect x="520" y="50" width="120" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
+<text x="580" y="80" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Green</text>
+<rect x="760" y="50" width="110" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
+<text x="815" y="80" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Red</text>
+<rect x="420" y="320" width="140" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
+<text x="490" y="350" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Scored</text>
+<circle cx="16" cy="75.0" r="7" fill="#603D2C"/><path d="M23 75.0 H48" stroke="#603D2C" stroke-width="2" marker-end="url(#mOvenServices)"/>
+</svg></div><figcaption>OvenService state diagram. Each phase is its own state, so the second oven-button press is scored by whichever state receives it. <span class="ex">Illustrative draft</span> [Insert actual OvenService state-machine diagram]</figcaption></figure>
+<div class="code"><div class="code-head"><span>OvenService run function · Pseudocode</span><button class="copy">Copy</button></div><pre><code style="background:none;border:0;padding:0"><span class="k">SWITCH</span> currentState
+    <span class="k">CASE</span> Idle:
+        <span class="k">ON</span> <span class="e">ES_BUTTON</span>(oven):   <span class="k">START</span> zoneTimer(4 s); <span class="k">START</span> phaseTimer; currentState = Yellow
+    <span class="k">CASE</span> Yellow:
+        <span class="k">ON</span> <span class="e">ES_TIMEOUT</span>(zoneTimer): <span class="k">START</span> zoneTimer(2 s); currentState = Green
+        <span class="k">ON</span> <span class="e">ES_BUTTON</span>(oven):       Finish(YELLOW)        <span class="c">// underbaked</span>
+    <span class="k">CASE</span> Green:
+        <span class="k">ON</span> <span class="e">ES_TIMEOUT</span>(zoneTimer): <span class="k">START</span> zoneTimer(4 s); currentState = Red
+        <span class="k">ON</span> <span class="e">ES_BUTTON</span>(oven):       Finish(GREEN)         <span class="c">// best result</span>
+    <span class="k">CASE</span> Red:
+        <span class="k">ON</span> <span class="e">ES_TIMEOUT</span>(zoneTimer): Finish(BURNT)
+        <span class="k">ON</span> <span class="e">ES_BUTTON</span>(oven):       Finish(RED)           <span class="c">// overbaked</span>
+<span class="c">    // in every baking state:</span>
+    <span class="k">ON</span> <span class="e">ES_TIMEOUT</span>(phaseTimer):    KitchenDisplay_ShowOvenPhase(currentState); <span class="k">START</span> phaseTimer
+<span class="k">END SWITCH</span>
+
+<span class="k">FUNCTION</span> Finish(result)
+    <span class="k">STOP</span> phaseTimer
+    <span class="k">POST</span> <span class="e">ES_STATION_DONE</span>(oven, result) TO GameService
+    currentState = Scored
+<span class="k">END FUNCTION</span></code></pre></div>
+<p>Chef Gobbles indicates the current phase on the Kitchen LCD; screen updates are covered under <a href="#partial-redraw">graphics and screen updates</a>.</p>
+</section>
+
+<section>
+<h2 id="treat-service">TreatService</h2>
+<div class="srv-card"><div><b>Responsibility</b>Release one treat when GameService says it was earned, then rest.</div><div><b>Output</b>Dispenser actuator (type TBD).</div><div><b>Try it</b><a class="play-link" href="play.html#results"><span data-icon="results"></span>Dispense a virtual treat</a></div></div>
+<figure class="fig"><div class="frame zoomable"><svg viewBox="0 0 800 190" role="img" aria-label="TreatService state diagram">
+<defs><marker id="mTreatService" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#603D2C"/></marker></defs>
+<path d="M180 135 Q262 135 330 135" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mTreatService)"/>
+<rect x="194" y="115" width="129" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="259" y="131" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">dispense request</text>
+<text x="259" y="148" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ actuator out</text>
+<path d="M480 135 Q540 135 600 135" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mTreatService)"/>
+<rect x="479" y="115" width="122" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="540" y="131" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_TIMEOUT</text>
+<text x="540" y="148" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ actuator back</text>
+<path d="M612 110 Q398 25 180 111" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mTreatService)"/>
+<rect x="289" y="56" width="216" height="23" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
+<text x="397" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_TIMEOUT / post treat done</text>
+<rect x="60" y="110" width="120" height="50" rx="25" fill="#F4C987" stroke="#603D2C" stroke-width="2.5"/>
+<text x="120" y="140" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Idle</text>
+<rect x="330" y="110" width="150" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
+<text x="405" y="140" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Releasing</text>
+<rect x="600" y="110" width="150" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
+<text x="675" y="140" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Returning</text>
+<circle cx="26" cy="135.0" r="7" fill="#603D2C"/><path d="M33 135.0 H58" stroke="#603D2C" stroke-width="2" marker-end="url(#mTreatService)"/>
+</svg></div><figcaption>TreatService state diagram. <span class="ex">Illustrative draft</span> [Insert actual TreatService state-machine diagram]</figcaption></figure>
+<div class="code"><div class="code-head"><span>TreatService run function · Pseudocode</span><button class="copy">Copy</button></div><pre><code style="background:none;border:0;padding:0"><span class="k">SWITCH</span> currentState
+    <span class="k">CASE</span> Idle:
+        <span class="k">ON</span> <span class="e">ES_DISPENSE</span>:  Actuator_Release(); <span class="k">START</span> dispenseTimer; currentState = Releasing
+    <span class="k">CASE</span> Releasing:
+        <span class="k">ON</span> <span class="e">ES_TIMEOUT</span>:   Actuator_Return();  <span class="k">START</span> dispenseTimer; currentState = Returning
+    <span class="k">CASE</span> Returning:
+        <span class="k">ON</span> <span class="e">ES_TIMEOUT</span>:   <span class="k">POST</span> <span class="e">ES_STATION_DONE</span>(treat) TO GameService; currentState = Idle
+<span class="k">END SWITCH</span></code></pre></div>
+<p>[Add the actuator type, travel timing and jam handling. Mechanism: <a href="mechanical.html#dispenser">treat dispenser</a>.]</p>
+</section>
+
+<section>
+<h2 id="event-checkers">Event checking</h2>
+<p>Event checkers are small functions that compare a current reading with the last one and post an event only when something changes. That turns continuous signals into discrete moments the state machines can reason about.</p>
+<h3 id="door-checker">Door event checker</h3>
+<p>Reads the IR sensor through <code>DoorIsOpen()</code> and reports door changes to <code>FridgeService</code>. Hardware: <a href="electrical.html#ir-sensor">IR door sensor</a>.</p>
+<div class="code"><div class="code-head"><span>CheckDoor() · Pseudocode</span><button class="copy">Copy</button></div><pre><code style="background:none;border:0;padding:0"><span class="k">FUNCTION</span> CheckDoor()
+    current = DoorIsOpen()              <span class="c">// IR HAL reads the digital sensor output</span>
+    <span class="k">IF</span> current != lastDoorState
+        <span class="k">IF</span> current
+            <span class="k">POST</span> <span class="e">ES_DOOR_OPEN</span> TO FridgeService
+        <span class="k">ELSE</span>
+            <span class="k">POST</span> <span class="e">ES_DOOR_CLOSED</span> TO FridgeService
+        <span class="k">END IF</span>
+        lastDoorState = current
+        <span class="k">RETURN</span> true
+    <span class="k">END IF</span>
+    <span class="k">RETURN</span> false
+<span class="k">END FUNCTION</span></code></pre></div>
+<h3 id="joystick-checker">Joystick event checker</h3>
+<p>Turns two analog readings into discrete directions. Hardware: <a href="electrical.html#joystick">joystick input</a>.</p>
+<div class="code"><div class="code-head"><span>CheckJoystick() · Pseudocode</span><button class="copy">Copy</button></div><pre><code style="background:none;border:0;padding:0"><span class="k">FUNCTION</span> CheckJoystick()
+    (x, y) = Joystick_Read()             <span class="c">// ADC readings for both axes</span>
+    direction = Classify(x, y)           <span class="c">// compare against dead-zone thresholds</span>
+    <span class="k">IF</span> direction != lastDirection AND direction != CENTER
+        <span class="k">POST</span> <span class="e">ES_JOYSTICK</span>(direction) TO FridgeService
+    <span class="k">END IF</span>
+    lastDirection = direction
+    <span class="k">RETURN</span> direction changed
+<span class="k">END FUNCTION</span></code></pre></div>
+<p>[Add the real threshold values and dead-zone reasoning once measured; see <a href="electrical.html#sensor-tests">sensor testing</a>.]</p>
+<h3 id="button-checker">Button event checker</h3>
+<p>Polls every button through the Button HAL, which debounces the raw inputs, and posts <code>ES_BUTTON</code> with the button's identity to whichever service is active. Hardware: <a href="electrical.html#buttons">button inputs</a>.</p>
+<div class="code"><div class="code-head"><span>CheckButtons() · Pseudocode</span><button class="copy">Copy</button></div><pre><code style="background:none;border:0;padding:0"><span class="k">FUNCTION</span> CheckButtons()
+    <span class="k">FOR</span> each button b
+        pressed = Button_IsPressed(b)        <span class="c">// debounced reading from the Button HAL</span>
+        <span class="k">IF</span> pressed AND NOT lastPressed[b]
+            <span class="k">POST</span> <span class="e">ES_BUTTON</span>(b) TO active service
+            eventFound = true
+        <span class="k">END IF</span>
+        lastPressed[b] = pressed
+    <span class="k">END FOR</span>
+    <span class="k">RETURN</span> eventFound
+<span class="k">END FUNCTION</span></code></pre></div>
+</section>
+
+<section>
+<h2 id="display">Display software</h2>
+<p>Two SPI displays share one driver stack. <code>KitchenDisplay</code> owns the main screen (Chef Gobbles, instructions, oven phases, results) and <code>FridgeDisplay</code> owns the ingredient shelf inside the fridge. Both sit on top of an LCD HAL that knows how to set a drawing window and push pixels over SPI.</p>
+<figure class="fig"><div class="ph" data-kind="diagram" style="min-height:260px"><div><strong>Display software stack</strong>[Insert display architecture diagram: KitchenDisplay / FridgeDisplay → LCD HAL → SPI HAL → displays]</div></div><figcaption>Display stack from game-level drawing calls down to SPI transfers.</figcaption></figure>
+<h3 id="lcd-hal">LCD HAL and FridgeDisplay</h3>
+<p>The LCD HAL exposes a small set of primitives: initialize, fill rectangle, draw bitmap and draw text. <code>FridgeDisplay</code> uses them to draw the ingredient shelf, highlight the cursor tile and list the basket.</p>
+<div class="table-wrap"><table class=stack><caption>LCD HAL interface <span class="ex">Example content</span></caption><thead><tr><th>Function</th><th>Purpose</th></tr></thead><tbody><tr><td><code class="tbd">LCD_Init()</code></td><td>Reset and configure the display controller</td></tr><tr><td><code class="tbd">LCD_FillRect(x, y, w, h, color)</code></td><td>Clear or paint a region</td></tr><tr><td><code class="tbd">LCD_DrawBitmap(x, y, bmp)</code></td><td>Draw a stored image such as an ingredient or Chef Gobbles</td></tr><tr><td><code class="tbd">LCD_DrawChar(x, y, c)</code></td><td>Draw one character (used by typewriter text)</td></tr></tbody></table></div>
+<h3 id="bitmaps">Bitmap and font rendering</h3>
+<p>[Describe how images were converted to bitmaps, the color depth chosen, how the font is stored and drawn, and how much program memory graphics use.]</p>
+<h3 id="typewriter">Typewriter-style messages</h3>
+<p>Chef Gobbles' lines appear one character at a time. A typewriter timer fires, the display draws the next character, and the timer restarts until the line is done. Because each step is a separate event, the rest of the kitchen keeps running while text is being "typed".</p>
+<div class="code"><div class="code-head"><span>Typewriter step · Pseudocode</span><button class="copy">Copy</button></div><pre><code style="background:none;border:0;padding:0"><span class="k">ON</span> <span class="e">ES_TIMEOUT</span>(typeTimer):
+    <span class="k">IF</span> charIndex &lt; Length(message)
+        LCD_DrawChar(cursorX, cursorY, message[charIndex])
+        AdvanceCursor(); charIndex += 1
+        <span class="k">START</span> typeTimer
+    <span class="k">END IF</span></code></pre></div>
+<h3 id="partial-redraw">Graphics and screen updates</h3>
+<p>Redrawing a full screen over SPI takes noticeable time, so the displays only redraw what changed: two tiles when the fridge cursor moves, the phase indicator when the oven phase changes, the score digits when the score changes. [Confirm against the implementation.]</p>
+<p>[Add measured full-screen versus partial redraw times; see <a href="#display-tests">display tests</a>.]</p>
+<h3 id="spi">SPI communication</h3>
+<p>Both displays are on SPI. [Document the SPI peripheral, clock rate, mode, chip-select arrangement and whether the displays share a bus. Hardware: <a href="electrical.html#spi">SPI wiring</a>.]</p>
+</section>
+
+<section>
+<h2 id="hal">Hardware abstraction</h2>
+<div class="table-wrap"><table class=stack><caption>HAL modules</caption><thead><tr><th>Module</th><th>Wraps</th><th>Key functions</th><th>Used by</th></tr></thead><tbody><tr><td>Button HAL</td><td>Digital inputs with debouncing</td><td><code class="tbd">Button_IsPressed(id)</code></td><td>Button event checker</td></tr><tr><td>Joystick HAL</td><td>Two ADC channels</td><td><code class="tbd">Joystick_Read()</code></td><td><code>CheckJoystick()</code></td></tr><tr><td>IR HAL</td><td>IR sensor digital input</td><td><code>DoorIsOpen()</code></td><td><code>CheckDoor()</code></td></tr><tr><td>SPI HAL</td><td>SPI peripheral</td><td><code class="tbd">SPI_Write(bytes)</code></td><td>LCD HAL</td></tr></tbody></table></div>
+<p>[Link each module to its source file once the repository is public.]</p>
+</section>
+
+<section>
+<h2 id="verification">Software verification and testing</h2>
+<div class="callout warn"><b>No measured results yet.</b> Every result cell is <i>TBD</i> until the team adds real data.</div>
+<p>Each service is tested on its own (with inputs faked from a keyboard or debug terminal where useful) before it joins the full game. System-level integration is covered in <a href="process.html#integration">Design Process</a>.</p>
+<h3 id="service-tests">Service tests</h3>
+<div class="table-wrap"><table class=stack><caption>Service test checklist <span class="ex">Example content</span></caption><thead><tr><th>Service</th><th>Test</th><th>Expected behaviour</th><th>Result</th></tr></thead><tbody><tr><td>FridgeService</td><td>Close door with fewer picks than required</td><td>Stays in selection, shows reminder</td><td class=tbd>TBD</td></tr><tr><td>FridgeService</td><td>Rapid joystick movement</td><td>One cursor step per new direction</td><td class=tbd>TBD</td></tr><tr><td>MixerService</td><td>Button pressed while mixing</td><td>Ignored; timer unaffected</td><td class=tbd>TBD</td></tr><tr><td>OvenService</td><td>Oven button pressed in each phase</td><td>Correct phase reported</td><td class=tbd>TBD</td></tr><tr><td>OvenService</td><td>No second press</td><td>Burnt result after red timeout</td><td class=tbd>TBD</td></tr><tr><td>GameService</td><td>Perfect fridge + green stop</td><td>Treat dispensed</td><td class=tbd>TBD</td></tr><tr><td>GameService</td><td>Perfect fridge + yellow stop</td><td>Treat dispensed</td><td class=tbd>TBD</td></tr><tr><td>GameService</td><td>Imperfect fridge, or red / burnt oven</td><td>No treat; game resets</td><td class=tbd>TBD</td></tr><tr><td>GameService</td><td>No input for 20 s</td><td>Game resets</td><td class=tbd>TBD</td></tr><tr><td>GameService</td><td>Game exceeds 100 s</td><td>Game resets</td><td class=tbd>TBD</td></tr></tbody></table></div>
+<h3 id="display-tests">Display timing tests</h3>
+<p>[Add measured times for a full-screen redraw versus a partial redraw, and for drawing one typewriter character.]</p>
+<div class="table-wrap"><table class=stack><caption>Display timing</caption><thead><tr><th>Operation</th><th>Measured time</th></tr></thead><tbody><tr><td>Full-screen fill</td><td class=tbd>TBD</td></tr><tr><td>Ingredient tile redraw</td><td class=tbd>TBD</td></tr><tr><td>Oven phase update</td><td class=tbd>TBD</td></tr><tr><td>Typewriter character</td><td class=tbd>TBD</td></tr></tbody></table></div>
+<h3 id="debugging">Debugging evidence</h3>
+<div class="grid g2"><figure class="fig"><div class="ph" data-kind="camera" style="min-height:180px"><div><strong>Debug log</strong>[Insert serial or display debug output]</div></div><figcaption>Debug output during development.</figcaption></figure><figure class="fig"><div class="ph" data-kind="camera" style="min-height:180px"><div><strong>Bench setup</strong>[Insert photo of debugging setup]</div></div><figcaption>Bench debugging setup.</figcaption></figure></div>
+</section>
+
+<section>
+<h2 id="source">Source code documentation</h2>
+<div class="callout warn"><b>Placeholder files.</b> Each listing below loads a file from the site's <code>code/</code> folder. The files there now are placeholders; replace them with the real headers and sources and the listings update with no other changes. File names are assumed from module names and should be confirmed.</div>
+<p>Repository: <span class="tag">[Insert GitHub repository URL]</span></p>
+<h3 id="modules">Module index</h3>
+<div class="table-wrap"><table><caption>Firmware modules</caption><thead><tr><th>Module</th><th>Responsibility</th><th>Header</th><th>Source</th></tr></thead><tbody><tr><td><b>GameService</b></td><td>Top-level game sequencing, scoring, reset</td><td><a href="#h-gameservice">GameService.h</a></td><td><a href="#c-gameservice">GameService.c</a></td></tr><tr><td><b>FridgeService</b></td><td>Ingredient selection at the fridge</td><td><a href="#h-fridgeservice">FridgeService.h</a></td><td><a href="#c-fridgeservice">FridgeService.c</a></td></tr><tr><td><b>MixerService</b></td><td>Timed mixer motor control</td><td><a href="#h-mixerservice">MixerService.h</a></td><td><a href="#c-mixerservice">MixerService.c</a></td></tr><tr><td><b>OvenService</b></td><td>Oven timing game</td><td><a href="#h-ovenservice">OvenService.h</a></td><td><a href="#c-ovenservice">OvenService.c</a></td></tr><tr><td><b>TreatService</b></td><td>Treat dispenser control</td><td><a href="#h-treatservice">TreatService.h</a></td><td><a href="#c-treatservice">TreatService.c</a></td></tr><tr><td><b>EventCheckers</b></td><td>Door, joystick and button event checkers</td><td><a href="#h-eventcheckers">EventCheckers.h</a></td><td><a href="#c-eventcheckers">EventCheckers.c</a></td></tr><tr><td><b>KitchenDisplay</b></td><td>Main screen: dialogue, gauge, results</td><td><a href="#h-kitchendisplay">KitchenDisplay.h</a></td><td><a href="#c-kitchendisplay">KitchenDisplay.c</a></td></tr><tr><td><b>FridgeDisplay</b></td><td>Fridge ingredient shelf</td><td><a href="#h-fridgedisplay">FridgeDisplay.h</a></td><td><a href="#c-fridgedisplay">FridgeDisplay.c</a></td></tr><tr><td><b>LCD_HAL</b></td><td>LCD drawing primitives</td><td><a href="#h-lcd_hal">LCD_HAL.h</a></td><td><a href="#c-lcd_hal">LCD_HAL.c</a></td></tr><tr><td><b>Button_HAL</b></td><td>Debounced button inputs</td><td><a href="#h-button_hal">Button_HAL.h</a></td><td><a href="#c-button_hal">Button_HAL.c</a></td></tr><tr><td><b>Joystick_HAL</b></td><td>Joystick ADC readings</td><td><a href="#h-joystick_hal">Joystick_HAL.h</a></td><td><a href="#c-joystick_hal">Joystick_HAL.c</a></td></tr><tr><td><b>IR_HAL</b></td><td>IR door sensor input</td><td><a href="#h-ir_hal">IR_HAL.h</a></td><td><a href="#c-ir_hal">IR_HAL.c</a></td></tr><tr><td><b>SPI_HAL</b></td><td>SPI transfers</td><td><a href="#h-spi_hal">SPI_HAL.h</a></td><td><a href="#c-spi_hal">SPI_HAL.c</a></td></tr></tbody></table></div>
+<h3 id="headers">Header listings</h3>
+<details class="more listing" id="h-gameservice"><summary>GameService.h</summary><div><div class="code"><div class="code-head"><span>code/GameService.h</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/GameService.h"><code style="background:none;border:0;padding:0">Loading code/GameService.h…</code></pre></div></div></details><details class="more listing" id="h-fridgeservice"><summary>FridgeService.h</summary><div><div class="code"><div class="code-head"><span>code/FridgeService.h</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/FridgeService.h"><code style="background:none;border:0;padding:0">Loading code/FridgeService.h…</code></pre></div></div></details><details class="more listing" id="h-mixerservice"><summary>MixerService.h</summary><div><div class="code"><div class="code-head"><span>code/MixerService.h</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/MixerService.h"><code style="background:none;border:0;padding:0">Loading code/MixerService.h…</code></pre></div></div></details><details class="more listing" id="h-ovenservice"><summary>OvenService.h</summary><div><div class="code"><div class="code-head"><span>code/OvenService.h</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/OvenService.h"><code style="background:none;border:0;padding:0">Loading code/OvenService.h…</code></pre></div></div></details><details class="more listing" id="h-treatservice"><summary>TreatService.h</summary><div><div class="code"><div class="code-head"><span>code/TreatService.h</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/TreatService.h"><code style="background:none;border:0;padding:0">Loading code/TreatService.h…</code></pre></div></div></details><details class="more listing" id="h-eventcheckers"><summary>EventCheckers.h</summary><div><div class="code"><div class="code-head"><span>code/EventCheckers.h</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/EventCheckers.h"><code style="background:none;border:0;padding:0">Loading code/EventCheckers.h…</code></pre></div></div></details><details class="more listing" id="h-kitchendisplay"><summary>KitchenDisplay.h</summary><div><div class="code"><div class="code-head"><span>code/KitchenDisplay.h</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/KitchenDisplay.h"><code style="background:none;border:0;padding:0">Loading code/KitchenDisplay.h…</code></pre></div></div></details><details class="more listing" id="h-fridgedisplay"><summary>FridgeDisplay.h</summary><div><div class="code"><div class="code-head"><span>code/FridgeDisplay.h</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/FridgeDisplay.h"><code style="background:none;border:0;padding:0">Loading code/FridgeDisplay.h…</code></pre></div></div></details><details class="more listing" id="h-lcd_hal"><summary>LCD_HAL.h</summary><div><div class="code"><div class="code-head"><span>code/LCD_HAL.h</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/LCD_HAL.h"><code style="background:none;border:0;padding:0">Loading code/LCD_HAL.h…</code></pre></div></div></details><details class="more listing" id="h-button_hal"><summary>Button_HAL.h</summary><div><div class="code"><div class="code-head"><span>code/Button_HAL.h</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/Button_HAL.h"><code style="background:none;border:0;padding:0">Loading code/Button_HAL.h…</code></pre></div></div></details><details class="more listing" id="h-joystick_hal"><summary>Joystick_HAL.h</summary><div><div class="code"><div class="code-head"><span>code/Joystick_HAL.h</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/Joystick_HAL.h"><code style="background:none;border:0;padding:0">Loading code/Joystick_HAL.h…</code></pre></div></div></details><details class="more listing" id="h-ir_hal"><summary>IR_HAL.h</summary><div><div class="code"><div class="code-head"><span>code/IR_HAL.h</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/IR_HAL.h"><code style="background:none;border:0;padding:0">Loading code/IR_HAL.h…</code></pre></div></div></details><details class="more listing" id="h-spi_hal"><summary>SPI_HAL.h</summary><div><div class="code"><div class="code-head"><span>code/SPI_HAL.h</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/SPI_HAL.h"><code style="background:none;border:0;padding:0">Loading code/SPI_HAL.h…</code></pre></div></div></details>
+<h3 id="listings">Code listings</h3>
+<details class="more listing" id="c-gameservice"><summary>GameService.c</summary><div><div class="code"><div class="code-head"><span>code/GameService.c</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/GameService.c"><code style="background:none;border:0;padding:0">Loading code/GameService.c…</code></pre></div></div></details><details class="more listing" id="c-fridgeservice"><summary>FridgeService.c</summary><div><div class="code"><div class="code-head"><span>code/FridgeService.c</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/FridgeService.c"><code style="background:none;border:0;padding:0">Loading code/FridgeService.c…</code></pre></div></div></details><details class="more listing" id="c-mixerservice"><summary>MixerService.c</summary><div><div class="code"><div class="code-head"><span>code/MixerService.c</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/MixerService.c"><code style="background:none;border:0;padding:0">Loading code/MixerService.c…</code></pre></div></div></details><details class="more listing" id="c-ovenservice"><summary>OvenService.c</summary><div><div class="code"><div class="code-head"><span>code/OvenService.c</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/OvenService.c"><code style="background:none;border:0;padding:0">Loading code/OvenService.c…</code></pre></div></div></details><details class="more listing" id="c-treatservice"><summary>TreatService.c</summary><div><div class="code"><div class="code-head"><span>code/TreatService.c</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/TreatService.c"><code style="background:none;border:0;padding:0">Loading code/TreatService.c…</code></pre></div></div></details><details class="more listing" id="c-eventcheckers"><summary>EventCheckers.c</summary><div><div class="code"><div class="code-head"><span>code/EventCheckers.c</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/EventCheckers.c"><code style="background:none;border:0;padding:0">Loading code/EventCheckers.c…</code></pre></div></div></details><details class="more listing" id="c-kitchendisplay"><summary>KitchenDisplay.c</summary><div><div class="code"><div class="code-head"><span>code/KitchenDisplay.c</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/KitchenDisplay.c"><code style="background:none;border:0;padding:0">Loading code/KitchenDisplay.c…</code></pre></div></div></details><details class="more listing" id="c-fridgedisplay"><summary>FridgeDisplay.c</summary><div><div class="code"><div class="code-head"><span>code/FridgeDisplay.c</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/FridgeDisplay.c"><code style="background:none;border:0;padding:0">Loading code/FridgeDisplay.c…</code></pre></div></div></details><details class="more listing" id="c-lcd_hal"><summary>LCD_HAL.c</summary><div><div class="code"><div class="code-head"><span>code/LCD_HAL.c</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/LCD_HAL.c"><code style="background:none;border:0;padding:0">Loading code/LCD_HAL.c…</code></pre></div></div></details><details class="more listing" id="c-button_hal"><summary>Button_HAL.c</summary><div><div class="code"><div class="code-head"><span>code/Button_HAL.c</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/Button_HAL.c"><code style="background:none;border:0;padding:0">Loading code/Button_HAL.c…</code></pre></div></div></details><details class="more listing" id="c-joystick_hal"><summary>Joystick_HAL.c</summary><div><div class="code"><div class="code-head"><span>code/Joystick_HAL.c</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/Joystick_HAL.c"><code style="background:none;border:0;padding:0">Loading code/Joystick_HAL.c…</code></pre></div></div></details><details class="more listing" id="c-ir_hal"><summary>IR_HAL.c</summary><div><div class="code"><div class="code-head"><span>code/IR_HAL.c</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/IR_HAL.c"><code style="background:none;border:0;padding:0">Loading code/IR_HAL.c…</code></pre></div></div></details><details class="more listing" id="c-spi_hal"><summary>SPI_HAL.c</summary><div><div class="code"><div class="code-head"><span>code/SPI_HAL.c</span><button class="copy">Copy</button></div><pre class="listing-pre" data-src="code/SPI_HAL.c"><code style="background:none;border:0;padding:0">Loading code/SPI_HAL.c…</code></pre></div></div></details>
+</section>
+
+    <nav class="prevnext" aria-label="Report pages" style="padding-bottom:0"><a class="btn ghost small" href="electrical.html">← 4. Electrical Design</a><a class="btn small" href="wisdom.html">6. Gems of Wisdom →</a></nav>
+  </article>
+</div>
+<script src="js/site.js"></script>
+</body>
+</html>

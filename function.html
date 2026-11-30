@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Function · GobbleGobbleGadgets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="function">
+<header class="report-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="engineering.html">Engineering Report</a> / Function</div>
+    <h1>Function</h1>
+    <p class="lede">An overview of the game's operation, player interactions, and scoring.</p>
+  </div>
+</header>
+<div class="wrap report-wrap">
+  <aside class="toc" aria-label="Table of contents"></aside>
+  <article class="report" id="main">
+
+<section>
+<h2 id="overview">Game Overview</h2>
+<p>Gobble Gobbles' Kitchen is an interactive cooking game developed for Stanford's ME218A Smart Product Design course. Players are challenged to prepare a pumpkin pie under the watchful eye of Chef Gobbles, an impatient turkey who guides them through the cooking process.</p>
+<p>The game takes place in a miniature physical kitchen consisting of a fridge, mixer, oven, and treat dispenser. Through a combination of physical controls, graphical displays, and motorized components, players navigate the cooking stations while receiving instructions and feedback from Chef Gobbles.</p>
+<figure class="fig wide fn-photo">
+  <div class="ph" data-kind="camera"><div><strong>The finished kitchen</strong>[Insert photo of the finished physical kitchen]</div></div>
+  <figcaption>Gobble Gobbles' Kitchen: fridge, mixer, oven and treat dispenser. Photo to be supplied.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2 id="sequence">Gameplay Sequence</h2>
+<ol class="fn-flow" aria-label="Station order"><li><a href="#fridge"><span class="fn-ico" data-icon="fridge"></span><span>Fridge</span></a></li><li><a href="#mixer"><span class="fn-ico" data-icon="mixer"></span><span>Mixer</span></a></li><li><a href="#oven"><span class="fn-ico" data-icon="oven"></span><span>Oven</span></a></li><li><a href="#treat"><span class="fn-ico" data-icon="results"></span><span>Results</span></a></li></ol>
+<p id="welcome">The game begins when the player presses the start/action button. Chef Gobbles introduces the cooking challenge on the kitchen LCD and directs the player to the fridge.</p>
+<p id="fridge">At the fridge, the player opens the door to access an ingredient-selection interface on a dedicated LCD. Using a joystick, the player navigates between ingredients, adjusts quantities using a slider, and confirms selections with a button. Once ingredient selection is completed and the fridge is closed, the game advances to the mixer.</p>
+<p id="mixer">The player then activates the mixer using its dedicated button. A servo-driven mechanism rotates the mixing bowl to simulate the mixing process before the player proceeds to the oven.</p>
+<p id="oven">At the oven, the player initiates the baking sequence. Chef Gobbles indicates the current oven phase (yellow, green, or red), and the player must press the oven button during the green window to achieve the best baking result.</p>
+<p id="treat">After baking, the game displays the player's final score and determines whether a treat will be dispensed, completing the cooking experience.</p>
+</section>
+
+<section>
+<h2 id="controls">Controls and Feedback</h2>
+<p>Two graphical LCDs provide gameplay instructions on the kitchen display and ingredient-selection information on the fridge display. Physical buttons, a joystick, a slider, and the fridge door allow players to interact with the kitchen.</p>
+<p>Chef Gobbles provides humorous commentary throughout the game, while the displays and physical mechanisms communicate the current activity and its outcome.</p>
+<p id="timeouts">A running game timer tracks the player's progress, with Chef Gobbles offering increasingly impatient commentary as time passes. If the player remains inactive for 20 seconds or exceeds the overall 100-second game limit, the game times out and resets to its initial state.</p>
+</section>
+
+<section>
+<h2 id="scoring">Scoring and Completion</h2>
+<p>The game evaluates the player's ingredient selections, quantities, and oven timing. Performance across these stages contributes to the final score.</p>
+<p>A treat is dispensed only when one of two conditions is met:</p>
+<ol class="fn-conditions">
+  <li>The player achieves a perfect score across all scoring components.</li>
+  <li>The player achieves a perfect score in the fridge stage and stops the oven during the yellow phase.</li>
+</ol>
+<p>If neither condition is met, the game concludes without dispensing a treat.</p>
+<p>After displaying the final results and dispensing a treat when applicable, the system resets to its initial state, allowing another player to begin a new game.</p>
+</section>
+
+    <nav class="prevnext" aria-label="Report pages" style="padding-bottom:0"><a class="btn ghost small" href="engineering.html">← Report contents</a><a class="btn small" href="process.html">2. Design Process →</a></nav>
+  </article>
+</div>
+<script src="js/site.js"></script>
+</body>
+</html>

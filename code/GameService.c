@@ -1,0 +1,7 @@
+/*
+ * GameService.c  --  PLACEHOLDER
+ * Top-level game sequencing, scoring, reset.
+ *
+ * Replace this file with the real GameService.c from the firmware project.
+ * The Software Design page will display it automatically.
+ */

@@ -21,7 +21,7 @@
   <aside class="toc" aria-label="Table of contents"></aside>
   <article class="report" id="main">
 
-<div class="callout warn"><b>About this page.</b> Service, function and event names that appear in the project brief (for example <code>GameService</code>, <code>CheckDoor()</code>, <code>ES_DOOR_OPEN</code>) are used as given. State names, other event names and all pseudocode are <b>illustrative drafts</b> to show the layout; replace them with the verified implementation.</div>
+<div class="callout warn"><b>About this page.</b> The <a href="#state-machines">state machine diagrams</a> are drawn from the final firmware. The pseudocode blocks, the service hierarchy figure and the timer table elsewhere on this page are still <b>illustrative drafts</b> and do not yet match the firmware; replace them with the verified implementation.</div>
 
 <section>
 <h2 id="architecture">Software architecture</h2>
@@ -60,51 +60,46 @@
 </section>
 
 <section>
+<h2 id="state-machines">State machine diagrams</h2>
+<p>The five diagrams below were drawn from the final firmware (<code>GameService.c</code>, <code>FridgeService.c</code>, <code>MixerService.c</code>, <code>OvenService.c</code> and <code>TreatService.c</code>) and use UML state-machine notation:</p>
+<ul class="sm-key">
+<li>A filled circle marks the initial state; rounded boxes are states.</li>
+<li>Arrows are labelled <b>event [guard]</b> on the first line, then the <span class="sm-act">/ actions</span> performed during the transition. Italic grey text says where an event comes from.</li>
+<li>Lines under a state's divider are internal transitions that do not change state, or <code>entry</code> / <code>do</code> activities.</li>
+<li>A dashed or shaded region groups states. A transition drawn from a region's border applies to every state inside it.</li>
+<li>Dashed arrows are the reset broadcast: GameService posts <code>ES_MOVE_STATE</code> with parameter 0, which each subsystem treats as "return to inactive".</li>
+</ul>
+
+<h3 id="sm-game">GameService (main game)</h3>
+<p><code>GameService</code> sequences the whole game. Before its <code>switch</code> statement it runs global handlers that apply to several states at once: player input restarts the 20 s <code>INACTIVITY_TIMER</code>, each 1 s <code>GAME_TIMER</code> tick advances the GobbleWatch, and three interruptions send the game to <code>GAME_RESET</code>. The GobbleWatch starts only when the introduction ends and the fridge phase begins, and it stops when the oven reports its score. A finished game returns from <code>GAME_RESULTS</code> to <code>GAME_INIT</code> directly through <code>ResetGame()</code>; <code>GAME_RESET</code> is used only for interrupted games. The reset button is ignored on the welcome screen and while results are shown.</p>
+<figure class="fig sm-fig"><div class="frame zoomable sm-frame"><img class="diagram" src="assets/diagrams/software/game.svg" width="1030" height="1380" alt="GameService state diagram: GAME_INIT, GAME_START, GAME_FRIDGE, GAME_MIXER, GAME_OVEN, GAME_RESULTS and GAME_RESET, with reset triggers numbered 1 to 3." loading="lazy"></div><figcaption>GameService state machine. The main path runs down the left; interruptions ① to ③ lead to <code>GAME_RESET</code>, which shows a message for 3.5 s before <code>ResetGame()</code>. A treat is requested only for an overall score of 13 (perfect fridge, yellow oven) or 31 (perfect fridge, green oven). <span class="sm-hint">Click to enlarge.</span></figcaption></figure>
+
+<h3 id="sm-fridge">FridgeService</h3>
+<p><code>FridgeService</code> runs ingredient shopping. Closing the door before the player chooses <i>Done</i> does not change state: in <code>FRIDGE_SELECT_INGREDIENT</code>, <code>FRIDGE_SELECT_QUANTITY</code> and <code>FRIDGE_CHOICE</code> it only shows a warning on the Kitchen LCD for 3.5 s, and joystick and button input keep working while the door is shut. In <code>FRIDGE_WAIT_OPEN</code> a door-closed event is ignored. The amount of each ingredient is read from the joystick's X axis (ADC values clamped to 150–900) every 50 ms; the firmware has no separate slider input. Choosing <i>Done</i> with nothing bought shows a warning and stays in <code>FRIDGE_CHOICE</code>.</p>
+<figure class="fig sm-fig"><div class="frame zoomable sm-frame"><img class="diagram" src="assets/diagrams/software/fridge.svg" width="1000" height="1290" alt="FridgeService state diagram: FRIDGE_INACTIVE, FRIDGE_WAIT_OPEN, FRIDGE_SELECT_INGREDIENT, FRIDGE_SELECT_QUANTITY, FRIDGE_CHOICE and FRIDGE_WAIT_CLOSE." loading="lazy"></div><figcaption>FridgeService state machine. The fridge reports its score with <code>ES_SCORE</code> when the player chooses <i>Done</i>, then reports completion with <code>ES_MOVE_STATE(GAME_MIXER)</code> once the door closes. <span class="sm-hint">Click to enlarge.</span></figcaption></figure>
+<div class="table-wrap"><table><caption>Fridge score sent in <code>ES_SCORE</code> (CalculateFridgeScore)</caption><thead><tr><th>Points</th><th>Condition</th></tr></thead><tbody>
+<tr><td class="num">+10</td><td>Exactly the five recipe ingredients bought (pumpkin, butter, flour, eggs, milk) and none of the others (sweet potato, broccoli, turkey)</td></tr>
+<tr><td class="num">+1</td><td>Every recipe ingredient that was bought has the right amount: pumpkin 480 g, butter 8 tbsp, flour 170 g, eggs 2, milk 12 fl oz; at least one recipe ingredient bought</td></tr>
+</tbody></table></div>
+
+<h3 id="sm-mixer">MixerService</h3>
+<p><code>MixerService</code> drives the mixer servo on output-compare channel OC1 (pin RB3). A 2000 µs pulse spins the bowl and the 1500 µs neutral pulse stops it; <code>MIXER_TIMER</code> sets a 5 s mixing time.</p>
+<figure class="fig sm-fig"><div class="frame zoomable sm-frame"><img class="diagram" src="assets/diagrams/software/mixer.svg" width="940" height="560" alt="MixerService state diagram: MIXER_INACTIVE, MIXER_WAIT_START and MIXER_SPINNING." loading="lazy"></div><figcaption>MixerService state machine. Completion is reported to GameService with <code>ES_MOVE_STATE(GAME_OVEN)</code>. <span class="sm-hint">Click to enlarge.</span></figcaption></figure>
+
+<h3 id="sm-oven">OvenService</h3>
+<p><code>OvenService</code> runs the timing challenge with a single <code>OVEN_TIMER</code> restarted for each phase: yellow 4 s, green 2 s, red 4 s. Every stop goes through <code>StopOven()</code>, which stops the timer, posts <code>ES_SCORE</code> with the phase value, and returns to <code>OVEN_INACTIVE</code>. That score event is also the oven's completion signal to GameService.</p>
+<figure class="fig sm-fig"><div class="frame zoomable sm-frame"><img class="diagram" src="assets/diagrams/software/oven.svg" width="960" height="720" alt="OvenService state diagram: OVEN_INACTIVE, OVEN_WAIT_START, OVEN_YELLOW, OVEN_GREEN and OVEN_RED, with a score table." loading="lazy"></div><figcaption>OvenService state machine. Letting the red phase expire scores the same as pressing the button in red (200). <span class="sm-hint">Click to enlarge.</span></figcaption></figure>
+
+<h3 id="sm-treat">TreatService</h3>
+<p><code>TreatService</code> moves the dispenser servo (OC2, pin RB11) gradually: <code>StartMove()</code> splits a move into 20 ms steps and <code>StepMove()</code> interpolates the next pulse width on each <code>TREAT_STEP_TIMER</code> timeout. The servo travels to the drop position (500 µs) in 1 s, holds for 1 s, and returns to the load position (1900 µs) in about 0.14 s.</p>
+<figure class="fig sm-fig"><div class="frame zoomable sm-frame"><img class="diagram" src="assets/diagrams/software/treat.svg" width="980" height="720" alt="TreatService state diagram: TREAT_IDLE, TREAT_MOVING_TO_DROP, TREAT_PAUSED_AT_DROP and TREAT_MOVING_TO_LOAD." loading="lazy"></div><figcaption>TreatService state machine. GameService posts <code>ES_TREAT_DISPENSE</code> only when a treat is earned; the service has no reset handling. <span class="sm-hint">Click to enlarge.</span></figcaption></figure>
+<p class="ms-sub">Editable sources for all five diagrams are in <code>assets/diagrams/software/</code> (<code>diagrams.py</code>).</p>
+</section>
+
+<section>
 <h2 id="game-service">GameService: the main state machine</h2>
 <div class="srv-card"><div><b>Responsibility</b>Sequence the stations, keep score, reset for the next player.</div><div><b>Talks to</b>All station services, <code>KitchenDisplay</code>.</div><div><b>Try it</b><a class="play-link" href="play.html#welcome"><span data-icon="welcome"></span>Start a run</a></div></div>
-<figure class="fig wide"><div class="frame zoomable"><svg viewBox="0 0 900 380" role="img" aria-label="GameService state diagram">
-<defs><marker id="mGameServices" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#603D2C"/></marker></defs>
-<path d="M230 95 Q308 95 400 95" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mGameServices)"/>
-<rect x="243" y="75" width="136" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="311" y="91" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_BUTTON (start)</text>
-<text x="311" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ start timers</text>
-<path d="M550 95 Q635 95 720 95" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mGameServices)"/>
-<rect x="589" y="84" width="92" height="23" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="635" y="100" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">fridge done</text>
-<path d="M795 120 Q795 205 795 290" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mGameServices)"/>
-<rect x="752" y="194" width="85" height="23" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="795" y="210" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">mixer done</text>
-<path d="M720 315 Q640 315 570 315" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mGameServices)"/>
-<rect x="593" y="295" width="100" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="642" y="311" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">oven result</text>
-<text x="642" y="328" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ show score</text>
-<path d="M400 315 Q312 315 230 315" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mGameServices)"/>
-<rect x="260" y="295" width="107" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="314" y="311" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">treat earned</text>
-<text x="314" y="328" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ ES_DISPENSE</text>
-<path d="M140 290 Q140 205 140 120" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mGameServices)"/>
-<rect x="94" y="185" width="92" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="140" y="201" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">treat done</text>
-<text x="140" y="218" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ reset all</text>
-<path d="M446 290 Q312 205 179 120" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mGameServices)"/>
-<rect x="274" y="195" width="158" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="352" y="211" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">no treat: ES_TIMEOUT</text>
-<text x="352" y="228" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ reset all</text>
-<rect x="50" y="70" width="180" height="50" rx="25" fill="#F4C987" stroke="#603D2C" stroke-width="2.5"/>
-<text x="140" y="100" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">WaitingToStart</text>
-<rect x="400" y="70" width="150" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
-<text x="475" y="100" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">AtFridge</text>
-<rect x="720" y="70" width="150" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
-<text x="795" y="100" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">AtMixer</text>
-<rect x="50" y="290" width="180" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
-<text x="140" y="320" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Dispensing</text>
-<rect x="400" y="290" width="170" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
-<text x="485" y="320" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">ShowingResults</text>
-<rect x="720" y="290" width="150" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
-<text x="795" y="320" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">AtOven</text>
-<circle cx="16" cy="95.0" r="7" fill="#603D2C"/><path d="M23 95.0 H48" stroke="#603D2C" stroke-width="2" marker-end="url(#mGameServices)"/>
-</svg></div><figcaption>GameService state diagram. From every active state, an inactivity timeout (20 s) or the overall game timeout (100 s) resets the game to WaitingToStart; those transitions are omitted from the drawing for clarity. <span class="ex">Illustrative draft</span> [Insert actual GameService state-machine diagram]</figcaption></figure>
-<div class="table-wrap"><table class=stack><caption>GameService states <span class="ex">Example content</span></caption><thead><tr><th>State</th><th>Kitchen LCD shows</th><th>Leaves on</th><th>Action on exit</th></tr></thead><tbody><tr><td>WaitingToStart</td><td>Welcome screen</td><td><code>ES_BUTTON</code> (start/action)</td><td>Clear score; start 20 s inactivity and 100 s game timers; wake FridgeService</td></tr><tr><td>AtFridge</td><td>Chef's instructions</td><td>Fridge done event</td><td>Store selection, wake MixerService</td></tr><tr><td>AtMixer</td><td>Mixing prompt</td><td>Mixer done event</td><td>Wake OvenService</td></tr><tr><td>AtOven</td><td>Current oven phase</td><td>Oven result event</td><td>Add oven score, show final score</td></tr><tr><td>ShowingResults</td><td>Final score, Chef reaction</td><td>Treat earned, or results timeout</td><td>Request a treat, or reset all services</td></tr><tr><td>Dispensing</td><td>Final score</td><td>Treat done event</td><td>Reset all services</td></tr><tr><td>Any active state</td><td>(unchanged)</td><td><code>ES_TIMEOUT</code> from the 20 s inactivity or 100 s game timer</td><td>Reset all services</td></tr></tbody></table></div>
+<p class="sm-ref">State diagram: <a href="#sm-game">GameService state machine</a> (Figure 2), drawn from the final firmware.</p>
 <div class="code"><div class="code-head"><span>GameService run function · Pseudocode</span><button class="copy">Copy</button></div><pre><code style="background:none;border:0;padding:0"><span class="c">// Two independent timeouts reset the game from any active state.</span>
 <span class="k">ON</span> <span class="e">ES_TIMEOUT</span>(inactivityTimer) OR <span class="e">ES_TIMEOUT</span>(gameTimer):     <span class="c">// 20 s idle, 100 s total</span>
     ResetGame()
@@ -157,43 +152,7 @@
 <section>
 <h2 id="fridge-service">FridgeService</h2>
 <div class="srv-card"><div><b>Responsibility</b>Run ingredient selection while the door is open.</div><div><b>Inputs</b>IR door sensor, joystick, quantity slider, confirm button.</div><div><b>Try it</b><a class="play-link" href="play.html#fridge"><span data-icon="fridge"></span>Open the virtual fridge</a></div></div>
-<figure class="fig wide"><div class="frame zoomable"><svg viewBox="0 0 740 410" role="img" aria-label="FridgeService state diagram">
-<defs><marker id="mFridgeServic" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#603D2C"/></marker></defs>
-<path d="M180 160 Q338 125 480 157" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mFridgeServic)"/>
-<rect x="284" y="122" width="100" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="334" y="138" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_DOOR_OPEN</text>
-<text x="334" y="155" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ show shelf</text>
-<path d="M480 197 Q338 235 180 193" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mFridgeServic)"/>
-<rect x="222" y="195" width="224" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="334" y="211" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">door closed [basket not full]</text>
-<text x="334" y="228" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ show reminder</text>
-<path d="M528 150 C518 80 602 80 592 150" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mFridgeServic)"/>
-<rect x="452" y="75" width="216" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="560" y="91" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">joystick event / move cursor</text>
-<text x="560" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_BUTTON / save pick</text>
-<path d="M560 200 Q560 265 560 330" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mFridgeServic)"/>
-<rect x="463" y="245" width="194" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="560" y="261" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">door closed [basket full]</text>
-<text x="560" y="278" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ post fridge done</text>
-<path d="M498 330 Q338 265 177 200" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mFridgeServic)"/>
-<rect x="303" y="254" width="48" height="23" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="328" y="270" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">reset</text>
-<rect x="50" y="150" width="130" height="50" rx="25" fill="#F4C987" stroke="#603D2C" stroke-width="2.5"/>
-<text x="115" y="180" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Idle</text>
-<rect x="480" y="150" width="160" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
-<text x="560" y="180" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Selecting</text>
-<rect x="480" y="330" width="160" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
-<text x="560" y="360" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Done</text>
-<circle cx="16" cy="175.0" r="7" fill="#603D2C"/><path d="M23 175.0 H48" stroke="#603D2C" stroke-width="2" marker-end="url(#mFridgeServic)"/>
-</svg></div><figcaption>FridgeService state diagram, including the guard that keeps the player shopping until the basket is full. <span class="ex">Illustrative draft</span> [Insert actual FridgeService state-machine diagram]</figcaption></figure>
-<h3 id="fridge-transitions">State transitions and event handling</h3>
-<ul>
-<li><b>Idle → Selecting</b> on <code>ES_DOOR_OPEN</code>: turn on the shelf display and draw the cursor.</li>
-<li><b>Selecting, joystick event</b>: move the cursor within the grid; <code>FridgeDisplay</code> redraws only the old and new tiles.</li>
-<li><b>Selecting, <code>ES_BUTTON</code></b>: save the highlighted ingredient with the current quantity reading.</li>
-<li><b>Door closed with an incomplete basket</b>: stay put and show a reminder (the guard fails).</li>
-<li><b>Door closed with a full basket</b>: post the selection to <code>GameService</code>.</li>
-</ul>
+<p class="sm-ref">State diagram: <a href="#sm-fridge">FridgeService state machine</a> (Figure 3), drawn from the final firmware.</p>
 <div class="code"><div class="code-head"><span>FridgeService run function · Pseudocode</span><button class="copy">Copy</button></div><pre><code style="background:none;border:0;padding:0"><span class="k">SWITCH</span> currentState
     <span class="k">CASE</span> Idle:
         <span class="k">ON</span> <span class="e">ES_DOOR_OPEN</span>:
@@ -224,22 +183,7 @@
 <section>
 <h2 id="mixer-service">MixerService</h2>
 <div class="srv-card"><div><b>Responsibility</b>Rotate the mixing bowl with a servo to simulate mixing.</div><div><b>Inputs / outputs</b>Mixer button in; mixer servo out.</div><div><b>Try it</b><a class="play-link" href="play.html#mixer"><span data-icon="mixer"></span>Run the virtual mixer</a></div></div>
-<figure class="fig"><div class="frame zoomable"><svg viewBox="0 0 700 220" role="img" aria-label="MixerService state diagram">
-<defs><marker id="mMixerService" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#603D2C"/></marker></defs>
-<path d="M210 88 Q340 55 460 86" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mMixerService)"/>
-<rect x="237" y="51" width="202" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="338" y="67" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_BUTTON</text>
-<text x="338" y="84" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ start servo, start timer</text>
-<path d="M460 124 Q340 155 210 122" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mMixerService)"/>
-<rect x="248" y="119" width="180" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="338" y="135" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_TIMEOUT</text>
-<text x="338" y="152" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ stop servo, post done</text>
-<rect x="80" y="80" width="130" height="50" rx="25" fill="#F4C987" stroke="#603D2C" stroke-width="2.5"/>
-<text x="145" y="110" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Idle</text>
-<rect x="460" y="80" width="150" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
-<text x="535" y="110" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Mixing</text>
-<circle cx="46" cy="105.0" r="7" fill="#603D2C"/><path d="M53 105.0 H78" stroke="#603D2C" stroke-width="2" marker-end="url(#mMixerService)"/>
-</svg></div><figcaption>MixerService state diagram. <span class="ex">Illustrative draft</span> [Insert actual MixerService state-machine diagram]</figcaption></figure>
+<p class="sm-ref">State diagram: <a href="#sm-mixer">MixerService state machine</a> (Figure 4), drawn from the final firmware.</p>
 <div class="code"><div class="code-head"><span>MixerService run function · Pseudocode</span><button class="copy">Copy</button></div><pre><code style="background:none;border:0;padding:0"><span class="k">SWITCH</span> currentState
     <span class="k">CASE</span> Idle:
         <span class="k">ON</span> <span class="e">ES_BUTTON</span>(mixer):
@@ -259,45 +203,7 @@
 <section>
 <h2 id="oven-service">OvenService</h2>
 <div class="srv-card"><div><b>Responsibility</b>Run the oven timing game and report the phase of the oven-button press.</div><div><b>Timings</b>Yellow 4 s · Green 2 s · Red 4 s.</div><div><b>Try it</b><a class="play-link" href="play.html#oven"><span data-icon="oven"></span>Bake in the browser</a></div></div>
-<figure class="fig wide"><div class="frame zoomable"><svg viewBox="0 0 920 400" role="img" aria-label="OvenService state diagram">
-<defs><marker id="mOvenServices" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#603D2C"/></marker></defs>
-<path d="M160 75 Q222 75 280 75" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mOvenServices)"/>
-<rect x="175" y="55" width="92" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="221" y="71" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">oven button</text>
-<text x="221" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ 4 s timer</text>
-<path d="M400 75 Q460 75 520 75" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mOvenServices)"/>
-<rect x="414" y="55" width="92" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="460" y="71" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_TIMEOUT</text>
-<text x="460" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ 2 s timer</text>
-<path d="M640 75 Q698 75 760 75" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mOvenServices)"/>
-<rect x="653" y="55" width="92" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="699" y="71" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_TIMEOUT</text>
-<text x="699" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ 4 s timer</text>
-<path d="M354 100 Q415 210 476 320" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mOvenServices)"/>
-<rect x="350" y="178" width="151" height="23" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="425" y="194" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">button / underbaked</text>
-<path d="M572 100 Q535 210 498 320" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mOvenServices)"/>
-<rect x="496" y="198" width="107" height="23" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="549" y="214" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">button / best</text>
-<path d="M785 100 Q652 210 520 320" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mOvenServices)"/>
-<rect x="631" y="182" width="143" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="702" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">button / overbaked</text>
-<text x="702" y="215" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_TIMEOUT / burnt</text>
-<path d="M420 333 Q234 300 119 100" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mOvenServices)"/>
-<rect x="228" y="247" width="48" height="23" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="252" y="263" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">reset</text>
-<rect x="50" y="50" width="110" height="50" rx="25" fill="#F4C987" stroke="#603D2C" stroke-width="2.5"/>
-<text x="105" y="80" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Idle</text>
-<rect x="280" y="50" width="120" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
-<text x="340" y="80" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Yellow</text>
-<rect x="520" y="50" width="120" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
-<text x="580" y="80" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Green</text>
-<rect x="760" y="50" width="110" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
-<text x="815" y="80" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Red</text>
-<rect x="420" y="320" width="140" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
-<text x="490" y="350" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Scored</text>
-<circle cx="16" cy="75.0" r="7" fill="#603D2C"/><path d="M23 75.0 H48" stroke="#603D2C" stroke-width="2" marker-end="url(#mOvenServices)"/>
-</svg></div><figcaption>OvenService state diagram. Each phase is its own state, so the second oven-button press is scored by whichever state receives it. <span class="ex">Illustrative draft</span> [Insert actual OvenService state-machine diagram]</figcaption></figure>
+<p class="sm-ref">State diagram: <a href="#sm-oven">OvenService state machine</a> (Figure 5), drawn from the final firmware.</p>
 <div class="code"><div class="code-head"><span>OvenService run function · Pseudocode</span><button class="copy">Copy</button></div><pre><code style="background:none;border:0;padding:0"><span class="k">SWITCH</span> currentState
     <span class="k">CASE</span> Idle:
         <span class="k">ON</span> <span class="e">ES_BUTTON</span>(oven):   <span class="k">START</span> zoneTimer(4 s); <span class="k">START</span> phaseTimer; currentState = Yellow
@@ -325,27 +231,7 @@
 <section>
 <h2 id="treat-service">TreatService</h2>
 <div class="srv-card"><div><b>Responsibility</b>Release one treat when GameService says it was earned, then rest.</div><div><b>Output</b>Dispenser actuator (type TBD).</div><div><b>Try it</b><a class="play-link" href="play.html#results"><span data-icon="results"></span>Dispense a virtual treat</a></div></div>
-<figure class="fig"><div class="frame zoomable"><svg viewBox="0 0 800 190" role="img" aria-label="TreatService state diagram">
-<defs><marker id="mTreatService" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#603D2C"/></marker></defs>
-<path d="M180 135 Q262 135 330 135" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mTreatService)"/>
-<rect x="194" y="115" width="129" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="259" y="131" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">dispense request</text>
-<text x="259" y="148" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ actuator out</text>
-<path d="M480 135 Q540 135 600 135" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mTreatService)"/>
-<rect x="479" y="115" width="122" height="40" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="540" y="131" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_TIMEOUT</text>
-<text x="540" y="148" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">/ actuator back</text>
-<path d="M612 110 Q398 25 180 111" fill="none" stroke="#603D2C" stroke-width="2" marker-end="url(#mTreatService)"/>
-<rect x="289" y="56" width="216" height="23" rx="5" fill="#FFF7E9" stroke="#D6BCA2"/>
-<text x="397" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3F271C">ES_TIMEOUT / post treat done</text>
-<rect x="60" y="110" width="120" height="50" rx="25" fill="#F4C987" stroke="#603D2C" stroke-width="2.5"/>
-<text x="120" y="140" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Idle</text>
-<rect x="330" y="110" width="150" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
-<text x="405" y="140" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Releasing</text>
-<rect x="600" y="110" width="150" height="50" rx="25" fill="#E3ECD9" stroke="#603D2C" stroke-width="2.5"/>
-<text x="675" y="140" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="700" font-size="15" fill="#3F271C">Returning</text>
-<circle cx="26" cy="135.0" r="7" fill="#603D2C"/><path d="M33 135.0 H58" stroke="#603D2C" stroke-width="2" marker-end="url(#mTreatService)"/>
-</svg></div><figcaption>TreatService state diagram. <span class="ex">Illustrative draft</span> [Insert actual TreatService state-machine diagram]</figcaption></figure>
+<p class="sm-ref">State diagram: <a href="#sm-treat">TreatService state machine</a> (Figure 6), drawn from the final firmware.</p>
 <div class="code"><div class="code-head"><span>TreatService run function · Pseudocode</span><button class="copy">Copy</button></div><pre><code style="background:none;border:0;padding:0"><span class="k">SWITCH</span> currentState
     <span class="k">CASE</span> Idle:
         <span class="k">ON</span> <span class="e">ES_DISPENSE</span>:  Actuator_Release(); <span class="k">START</span> dispenseTimer; currentState = Releasing

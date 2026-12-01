@@ -12,91 +12,96 @@
 <body data-page="home">
 <main id="main">
 
-<section class="hero">
+<section class="home-hero">
   <div class="wrap">
-    <div>
+    <div class="home-hero-text">
       <span class="pill">Stanford ME218A · Fall 2026</span>
-      <p class="kicker">Gobble Gobbles' Kitchen</p>
-      <h1>Welcome to Chef Gobbles' Kitchen!</h1>
-      <p class="sub-h">An interactive cooking adventure powered by embedded engineering.</p>
+      <h1>Gobble Gobbles' Kitchen</h1>
+      <p class="home-sub">Welcome to Chef Gobbles' Kitchen!</p>
+      <p class="home-blurb">A miniature, Thanksgiving-themed kitchen where you cook a pumpkin pie for a very impatient turkey chef, using real controls, displays and moving parts.</p>
       <div class="cta">
         <a class="btn" href="play.html">Play &amp; Learn</a>
         <a class="btn alt" href="engineering.html">Engineering Report</a>
       </div>
     </div>
-    <div class="hero-media hero-photo">
-      <div class="ph" data-kind="camera"><div><strong>The completed kitchen</strong>[Photo of the finished physical kitchen to be supplied]</div></div>
-      <div class="hero-chef" data-chef="full"></div>
-    </div>
+    <figure class="home-hero-photo">
+      <!-- Completed-kitchen photo: replace this placeholder with
+           <img src="img/home/kitchen.jpg" width="1200" height="1500" alt="The completed Gobble Gobbles' Kitchen"> -->
+      <div class="hero-photo-ph"><span class="hero-ph-chef" data-chef="full"></span><span>Photo of the finished kitchen coming soon</span></div>
+    </figure>
   </div>
 </section>
 <div class="checker"></div>
 
-<section class="band" id="project">
-  <div class="wrap project-intro">
-    <span class="eyebrow">The Project</span>
-    <h2>A tiny kitchen with a very bossy chef</h2>
-    <p class="lede">Welcome to Gobble Gobbles' Kitchen, a Thanksgiving-themed interactive cooking game created for Stanford's ME218A Smart Product Design course!</p>
-    <p>Guided by Chef Gobbles, an impatient turkey with high culinary expectations, players must prepare a pumpkin pie by selecting ingredients, operating a mixer, and completing a timed baking challenge. Physical controls, colorful displays, and motorized mechanisms bring the miniature kitchen to life, with a sweet reward awaiting successful chefs.</p>
-    <p>Designed and built by a team of three, the project combines mechanical fabrication, electronics, and event-driven software into a playful, hands-on experience.</p>
+<section class="home-band" id="project">
+  <div class="wrap home-intro">
+    <div class="home-intro-text">
+      <h2>A tiny kitchen with a very bossy chef</h2>
+      <p class="lede">Welcome to Gobble Gobbles' Kitchen, a Thanksgiving-themed interactive cooking game created for Stanford's ME218A Smart Product Design course!</p>
+      <p>Guided by Chef Gobbles, an impatient turkey with high culinary expectations, players must prepare a pumpkin pie by selecting ingredients, operating a mixer, and completing a timed baking challenge. Physical controls, colorful displays, and motorized mechanisms bring the miniature kitchen to life, with a sweet reward awaiting successful chefs.</p>
+      <p>Designed and built by a team of three, the project combines mechanical fabrication, electronics, and event-driven software into a playful, hands-on experience.</p>
+    </div>
+    <div class="home-stages" id="gameplay">
+      <h3>How a game goes</h3>
+      <ol class="stage-line"><li><a href="play.html#welcome"><span class="stage-ico" data-icon="welcome"></span><b>Welcome</b><span>Chef Gobbles sets the challenge</span></a></li><li><a href="play.html#fridge"><span class="stage-ico" data-icon="fridge"></span><b>Fridge</b><span>Pick ingredients and amounts</span></a></li><li><a href="play.html#mixer"><span class="stage-ico" data-icon="mixer"></span><b>Mixer</b><span>Mix the batter</span></a></li><li><a href="play.html#oven"><span class="stage-ico" data-icon="oven"></span><b>Oven</b><span>Stop in the green zone</span></a></li><li><a href="play.html#results"><span class="stage-ico" data-icon="results"></span><b>Treat &amp; Results</b><span>See your score and earn a treat</span></a></li></ol>
+      <p class="stage-note">Tap a stage to try it in Play &amp; Learn.</p>
+    </div>
   </div>
 </section>
 
-<section class="band alt" id="gameplay">
+<section class="home-band alt" id="gallery">
   <div class="wrap">
-    <span class="eyebrow">Inside the Kitchen</span>
-    <h2>Five stops from hungry to happy</h2>
-    <p class="lede" style="margin-bottom:28px">Click a station to try it in Play &amp; Learn.</p>
-    <ol class="flow"><li><a href="play.html#welcome"><span class="ico" data-icon="welcome"></span><div><h3>Welcome</h3><p>Press start; Chef Gobbles introduces the challenge.</p></div></a></li><li><a href="play.html#fridge"><span class="ico" data-icon="fridge"></span><div><h3>Fridge</h3><p>Open the door, pick ingredients and set amounts.</p></div></a></li><li><a href="play.html#mixer"><span class="ico" data-icon="mixer"></span><div><h3>Mixer</h3><p>A servo rotates the bowl to mix.</p></div></a></li><li><a href="play.html#oven"><span class="ico" data-icon="oven"></span><div><h3>Oven</h3><p>Press the oven button in the green phase.</p></div></a></li><li><a href="play.html#results"><span class="ico" data-icon="results"></span><div><h3>Treat &amp; Results</h3><p>See your score; top bakes earn a treat.</p></div></a></li></ol>
-  </div>
-</section>
-
-<section class="band" id="gallery">
-  <div class="wrap">
-    <span class="eyebrow">The real kitchen</span>
     <h2>Watch the Kitchen in Action</h2>
-    <p class="lede">Real footage of the finished kitchen, one station at a time.</p>
-    <div class="featured-soon" role="note"><span data-icon="video" class="fs-ico"></span><span><b>Full Gameplay Demonstration Coming Soon</b><small>A complete start-to-finish run will appear here.</small></span></div>
-    <div class="clips">
-      <figure class="clip">
-        <figcaption><span class="clip-num">1</span><span><b>Welcome</b><small>Chef Gobbles greets the player and introduces the challenge. · 0:31</small></span></figcaption>
-        <div class="clip-frame"><video controls preload="none" playsinline width="720" height="1280" poster="img/home/01-welcome-poster.jpg" aria-label="Welcome gameplay clip"><source src="media/home/01-welcome.mp4" type="video/mp4">Your browser cannot play this video. <a href="media/home/01-welcome.mp4">Download the clip</a>.</video></div>
-      </figure>
-      <figure class="clip">
-        <figcaption><span class="clip-num">2</span><span><b>Fridge</b><small>Opening the fridge and choosing ingredients and quantities with the joystick and slider. · 0:49</small></span></figcaption>
-        <div class="clip-frame"><video controls preload="none" playsinline width="720" height="1280" poster="img/home/02-fridge-poster.jpg" aria-label="Fridge gameplay clip"><source src="media/home/02-fridge.mp4" type="video/mp4">Your browser cannot play this video. <a href="media/home/02-fridge.mp4">Download the clip</a>.</video></div>
-      </figure>
-      <figure class="clip">
-        <figcaption><span class="clip-num">3</span><span><b>Mixer</b><small>The servo rotates the mixing bowl. · 0:08</small></span></figcaption>
-        <div class="clip-frame"><video controls preload="none" playsinline width="720" height="1280" poster="img/home/03-mixer-poster.jpg" aria-label="Mixer gameplay clip"><source src="media/home/03-mixer.mp4" type="video/mp4">Your browser cannot play this video. <a href="media/home/03-mixer.mp4">Download the clip</a>.</video></div>
-      </figure>
-      <figure class="clip">
-        <figcaption><span class="clip-num">4</span><span><b>Oven &amp; Treat</b><small>Timing the oven and the results that follow. · 0:23</small></span></figcaption>
-        <div class="clip-frame"><video controls preload="none" playsinline width="720" height="1280" poster="img/home/04-oven-treat-poster.jpg" aria-label="Oven and Treat gameplay clip"><source src="media/home/04-oven-treat.mp4" type="video/mp4">Your browser cannot play this video. <a href="media/home/04-oven-treat.mp4">Download the clip</a>.</video></div>
-      </figure>
-    </div>
+    <p class="lede home-lede">Real footage of the finished kitchen, one station at a time.</p>
+    <ul class="clip-row">
+        <li><button type="button" class="clip-thumb" data-video="media/home/01-welcome.mp4" data-title="Welcome" aria-haspopup="dialog">
+          <span class="clip-poster"><img src="img/home/01-welcome-poster.jpg" width="540" height="960" alt=""><span class="clip-play" aria-hidden="true"></span><span class="clip-len">0:31</span></span>
+          <span class="clip-name">Welcome</span><span class="sr-only"> (play video)</span></button></li>
+        <li><button type="button" class="clip-thumb" data-video="media/home/02-fridge.mp4" data-title="Fridge" aria-haspopup="dialog">
+          <span class="clip-poster"><img src="img/home/02-fridge-poster.jpg" width="540" height="960" alt=""><span class="clip-play" aria-hidden="true"></span><span class="clip-len">0:49</span></span>
+          <span class="clip-name">Fridge</span><span class="sr-only"> (play video)</span></button></li>
+        <li><button type="button" class="clip-thumb" data-video="media/home/03-mixer.mp4" data-title="Mixer" aria-haspopup="dialog">
+          <span class="clip-poster"><img src="img/home/03-mixer-poster.jpg" width="540" height="960" alt=""><span class="clip-play" aria-hidden="true"></span><span class="clip-len">0:08</span></span>
+          <span class="clip-name">Mixer</span><span class="sr-only"> (play video)</span></button></li>
+        <li><button type="button" class="clip-thumb" data-video="media/home/04-oven-treat.mp4" data-title="Oven &amp; Treat" aria-haspopup="dialog">
+          <span class="clip-poster"><img src="img/home/04-oven-treat-poster.jpg" width="540" height="960" alt=""><span class="clip-play" aria-hidden="true"></span><span class="clip-len">0:23</span></span>
+          <span class="clip-name">Oven &amp; Treat</span><span class="sr-only"> (play video)</span></button></li>
+    </ul>
   </div>
 </section>
 
-<section class="band alt" id="team">
-  <div class="wrap">
-    <div class="grid g2" style="align-items:center;margin-bottom:30px">
-      <div class="ph" data-kind="camera" style="min-height:300px"><div><strong>Team photo</strong>[Insert team photo with the finished kitchen]</div></div>
-      <div>
-        <span class="eyebrow">Meet the Team</span>
-        <h2>The chefs behind Chef Gobbles</h2>
-        <p class="lede">Team GobbleGobbleGadgets, Stanford ME218A, Fall 2026.</p>
-      </div>
+<section class="home-band" id="team">
+  <div class="wrap home-team">
+    <div>
+      <h2>Meet the Team</h2>
+      <p class="lede">The chefs behind Chef Gobbles: team GobbleGobbleGadgets, Stanford ME218A, Fall 2026.</p>
+      <!-- Team photo: add <img class="team-photo" src="img/home/team.jpg" alt="..."> here when available -->
     </div>
-    <div class="grid g3"><div class="card member"><div class="avatar" data-chef="head"></div><h3>[Team member name]</h3><div class="role">[Major / field of study]</div></div><div class="card member"><div class="avatar" data-chef="head"></div><h3>[Team member name]</h3><div class="role">[Major / field of study]</div></div><div class="card member"><div class="avatar" data-chef="head"></div><h3>[Team member name]</h3><div class="role">[Major / field of study]</div></div></div>
-    <div id="acknowledgments" class="card" style="box-shadow:none;margin-top:28px">
+    <ul class="people">
+        <li class="person"><span class="person-avatar" data-chef="head" aria-hidden="true"></span><b>Caroline Geiger</b>
+          <!-- Program / major: add as <span class="person-major">...</span> when provided --></li>
+        <li class="person"><span class="person-avatar" data-chef="head" aria-hidden="true"></span><b>Michelle Simon</b>
+          <!-- Program / major: add as <span class="person-major">...</span> when provided --></li>
+        <li class="person"><span class="person-avatar" data-chef="head" aria-hidden="true"></span><b>Xinai Zhang</b>
+          <!-- Program / major: add as <span class="person-major">...</span> when provided --></li>
+    </ul>
+    <div class="ack" id="acknowledgments">
       <h3>Acknowledgments</h3>
-      <p style="margin:0">[Thank the ME218A teaching team, TAs, lab staff, and anyone who play-tested or lent a hand.]</p>
+      <p>Thank you to everyone who helped us along the way.</p>
+      <!-- Add specific thanks (teaching team, TAs, lab staff, play-testers) here -->
     </div>
+    <p class="repo" id="repository"><!-- Source repository: add <a href="https://github.com/...">View the source on GitHub</a> here --></p>
   </div>
 </section>
 
 </main>
+
+<dialog class="video-modal" id="video-modal" aria-labelledby="vm-title">
+  <div class="vm-head"><h2 id="vm-title">Video</h2><button type="button" class="vm-close" aria-label="Close video">×</button></div>
+  <div class="vm-body"><video id="vm-video" controls playsinline preload="none"></video></div>
+</dialog>
+
 <script src="js/site.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 560" width="940" height="560" role="img" aria-label="MixerService state machine" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
+<title>MixerService state machine</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0.8 L10,5 L0,9.2 Z" fill="#603D2C"/></marker></defs>
+<rect width="940" height="560" fill="#FFFCF6"/>
+<rect x="249.6" y="228.0" width="402.8" height="280.2" rx="16" fill="#FFF7E9" stroke="#BD6D3E" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="263.6" y="250.0" font-size="13.5" font-weight="700" fill="#3F271C">Mixer phase active</text>
+<path d="M430.0,33.0 L430.0,72.0" fill="none" stroke="#603D2C" stroke-width="1.6"  marker-end="url(#arr)"/>
+<path d="M430.0,112.0 L430.0,262.0" fill="none" stroke="#603D2C" stroke-width="1.6"  marker-end="url(#arr)"/>
+<path d="M430.0,302.0 L430.0,415.8" fill="none" stroke="#603D2C" stroke-width="1.6"  marker-end="url(#arr)"/>
+<path d="M546.4,450.0 L908.0,450.0 Q920.0,450.0 920.0,438.0 L920.0,104.0 Q920.0,92.0 908.0,92.0 L510.9,92.0" fill="none" stroke="#603D2C" stroke-width="1.6"  marker-end="url(#arr)"/>
+<path d="M249.6,368.1 L52.0,368.1 Q40.0,368.1 40.0,356.1 L40.0,104.0 Q40.0,92.0 52.0,92.0 L349.1,92.0" fill="none" stroke="#603D2C" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<rect x="349.1" y="72.0" width="161.8" height="40.0" rx="13" fill="#F4E9DA" stroke="#603D2C" stroke-width="2"/>
+<text x="430.0" y="97.0" text-anchor="middle" font-size="15" font-weight="700" fill="#3F271C">MIXER_INACTIVE</text>
+<rect x="336.7" y="262.0" width="186.5" height="40.0" rx="13" fill="#EEF3E8" stroke="#603D2C" stroke-width="2"/>
+<text x="430.0" y="287.0" text-anchor="middle" font-size="15" font-weight="700" fill="#3F271C">MIXER_WAIT_START</text>
+<rect x="313.6" y="415.8" width="232.8" height="68.5" rx="13" fill="#EEF3E8" stroke="#603D2C" stroke-width="2"/>
+<text x="430.0" y="440.8" text-anchor="middle" font-size="15" font-weight="700" fill="#3F271C">MIXER_SPINNING</text>
+<line x1="313.6" y1="453.8" x2="546.4" y2="453.8" stroke="#603D2C" stroke-width="1"/>
+<text x="327.6" y="469.8" font-size="12.5"><tspan fill="#3F271C" font-weight="700">do</tspan><tspan fill="#9A5228" x="346.3">/ servo spinning (PWM 2000 µs)</tspan></text>
+<circle cx="430" cy="26" r="8" fill="#3F271C"/>
+<rect x="441.0" y="134.0" width="263.0" height="37.0" rx="4" fill="#FFFCF6" fill-opacity="0.94"/>
+<text x="445.0" y="148.5" font-size="13" font-weight="700" fill="#3F271C">ES_MOVE_STATE(MIXER_WAIT_START)</text>
+<text x="445.0" y="165.0" font-size="12.5" font-style="italic" fill="#87644F">posted by GameService after the fridge phase</text>
+<rect x="441.0" y="322.0" width="201.1" height="53.5" rx="4" fill="#FFF7E9" fill-opacity="0.94"/>
+<text x="445.0" y="336.5" font-size="13" font-weight="700" fill="#3F271C">ES_BUTTON [BUTTON_MIXER]</text>
+<text x="445.0" y="353.0" font-size="12.5" fill="#9A5228" xml:space="preserve">/ servo PWM 2000 µs (spin)</text>
+<text x="445.0" y="369.5" font-size="12.5" fill="#9A5228" xml:space="preserve">   start MIXER_TIMER (5 s)</text>
+<rect x="666.0" y="248.0" width="238.9" height="70.0" rx="4" fill="#FFFCF6" fill-opacity="0.94"/>
+<text x="670.0" y="262.5" font-size="13" font-weight="700" fill="#3F271C">ES_TIMEOUT(MIXER_TIMER)</text>
+<text x="670.0" y="279.0" font-size="12.5" fill="#9A5228" xml:space="preserve">/ servo PWM 1500 µs (stop)</text>
+<text x="670.0" y="295.5" font-size="12.5" fill="#9A5228" xml:space="preserve">   post ES_MOVE_STATE(GAME_OVEN)</text>
+<text x="670.0" y="312.0" font-size="12.5" fill="#9A5228" xml:space="preserve">   → GameService</text>
+<rect x="48.0" y="248.0" width="143.4" height="70.0" rx="4" fill="#FFFCF6" fill-opacity="0.94"/>
+<text x="52.0" y="262.5" font-size="13" font-weight="700" fill="#3F271C">ES_MOVE_STATE(0)</text>
+<text x="52.0" y="279.0" font-size="12.5" font-style="italic" fill="#87644F">reset from GameService</text>
+<text x="52.0" y="295.5" font-size="12.5" fill="#9A5228" xml:space="preserve">/ servo PWM 1500 µs</text>
+<text x="52.0" y="312.0" font-size="12.5" fill="#9A5228" xml:space="preserve">   stop MIXER_TIMER</text>
+</svg>

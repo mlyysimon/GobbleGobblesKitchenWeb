@@ -109,7 +109,7 @@
         <p>An interactive cooking game by team GobbleGobbleGadgets for Stanford ME218A Smart Product Design, Fall 2026. Play the game. See the engineering. Meet the kitchen.</p>
         <p style="font-size:13.5px;opacity:.8">Design prototype. Photos, videos, schematics and measured results are placeholders until the team supplies verified material.</p></div>
       <div><h4>Explore</h4><ul>
-        <li><a href="index.html#gallery">Showcase gallery</a></li><li><a href="play.html">Play &amp; Learn</a></li>
+        <li><a href="index.html#gallery">Kitchen in action</a></li><li><a href="play.html">Play &amp; Learn</a></li>
         <li><a href="engineering.html">Engineering Report</a></li><li><a href="index.html#team">Meet the Team</a></li></ul></div>
       <div><h4>Report quick links</h4><ul>
         <li><a href="function.html">Function</a></li>

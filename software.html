@@ -23,8 +23,8 @@
 
 <section>
 <h2 id="architecture">Software Architecture</h2>
+<span id="framework" class="anchor-alias"></span>
 <p>Our software was developed in C for the PIC32MX170F256B using the ME218 Events and Services (ES) Framework. The program is organized into event-driven finite state machine services, which communicate through posted events. Event checkers detect hardware inputs, while hardware abstraction layers (HALs) provide interfaces to the microcontroller's peripherals. Dedicated display modules manage the kitchen and refrigerator graphical interfaces.</p>
-<figure class="fig arch-fig" id="framework"><ol class="arch-flow" aria-label="Software data flow"><li><b>Hardware inputs</b><span>Four pushbuttons, joystick, fridge door IR sensor</span></li><li><b>Event checkers</b><span>CheckButton, CheckJoystick, CheckDoor (read inputs through the Button, Joystick and IR HALs)</span></li><li><b>ES Framework</b><span>Event queues, posting and software timers</span></li><li><b>Game services</b><span>GameService coordinates Fridge, Mixer, Oven and Treat services</span></li><li><b>HALs / display modules</b><span>KitchenDisplay and FridgeDisplay over LCD_HAL and SPI; PWM for the servos</span></li><li><b>Hardware outputs</b><span>Kitchen and fridge LCDs, mixer servo, treat servo</span></li></ol><figcaption>Conceptual software architecture: inputs become events, services respond, and outputs are driven through HALs and display modules.</figcaption></figure>
 <p><b>GameService</b> is the top-level coordinator. <b>FridgeService</b>, <b>MixerService</b>, <b>OvenService</b> and <b>TreatService</b> are subsystem services: GameService activates each one with an event, and each reports back when its stage is done.</p>
 </section>
 
@@ -44,8 +44,181 @@
 </figure>
 <p class="srcfiles"><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectSource/GameService.c" target="_blank" rel="noopener"><code>GameService.c</code></a><span class="sep" aria-hidden="true">|</span><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectHeaders/GameService.h" target="_blank" rel="noopener"><code>GameService.h</code></a></p>
 <details class="pseudo" id="pseudo-gameservice"><summary>View Pseudocode <span class="pseudo-for">· GameService</span></summary><div class="pseudo-body">
-<!-- PSEUDOCODE: GameService. Replace the next line with <pre class="pseudo-code">…</pre> -->
-<p class="pseudo-ph">Pseudocode to be added after review.</p>
+<pre class="pseudo-code"><code><span class="pc-h">INITIALIZE GameService</span>
+    Set current state to GAME_INIT
+    Clear introduction index, fridge score, oven score, and elapsed time
+    Post <span class="pc-e">ES_INIT</span> to GameService
+
+
+<span class="pc-h">RUN GameService(event)</span>
+
+<span class="pc-c">    // Global event handling</span>
+
+    <span class="pc-k">IF</span> player activity occurs during FRIDGE, MIXER, or OVEN
+        Restart inactivity timer (20 seconds)
+
+    <span class="pc-k">IF</span> inactivity timer expires during FRIDGE, MIXER, or OVEN
+        Enter GAME_RESET
+        Display inactivity message
+        Start message timer (3.5 seconds)
+
+    <span class="pc-k">IF</span> reset button is pressed during START, FRIDGE, MIXER, or OVEN
+        Enter GAME_RESET
+        Display reset message
+        Start message timer (3.5 seconds)
+
+    <span class="pc-k">IF</span> game timer expires during active gameplay
+        <span class="pc-k">IF</span> elapsed time is about to reach 100 seconds
+            Enter GAME_RESET
+            Display overall timeout message
+            Start message timer (3.5 seconds)
+        <span class="pc-k">ELSE</span>
+            Increment elapsed time by 1 second
+            Update GobbleWatch
+            Restart game timer (1 second)
+
+    <span class="pc-k">IF</span> entering GAME_RESET
+        Stop inactivity and game timers
+        Reset all subsystem services
+
+
+<span class="pc-c">    // Main state machine</span>
+
+    <span class="pc-k">SWITCH</span> current state
+
+        <span class="pc-k">CASE</span> GAME_INIT
+
+            <span class="pc-k">IF</span> <span class="pc-e">ES_INIT</span>
+                Display kitchen welcome screen
+
+            <span class="pc-k">IF</span> action button is pressed
+                Enter GAME_START
+                Initialize kitchen display
+                Start introduction message timer
+
+
+        <span class="pc-k">CASE</span> GAME_START
+
+            <span class="pc-k">IF</span> message timer expires
+                <span class="pc-k">IF</span> introduction messages remain
+                    Display next Chef Gobbles message
+                    Advance introduction index
+                    Restart message timer
+
+                <span class="pc-k">ELSE</span>
+                    Display fridge icon and button hint
+                    Reset introduction index
+                    Enter GAME_FRIDGE
+
+                    Start inactivity timer
+                    Initialize GobbleWatch at 0 seconds
+                    Start game timer
+                    Activate FridgeService
+
+
+        <span class="pc-k">CASE</span> GAME_FRIDGE
+
+            <span class="pc-k">IF</span> <span class="pc-e">ES_SCORE</span> received
+                Save fridge score
+
+            <span class="pc-k">IF</span> FridgeService reports completion
+                Enter GAME_MIXER
+                Display mixer icon and button hint
+                Activate MixerService
+                Restart inactivity timer
+
+
+        <span class="pc-k">CASE</span> GAME_MIXER
+
+            <span class="pc-k">IF</span> MixerService reports completion
+                Enter GAME_OVEN
+                Display oven icon and button hint
+                Activate OvenService
+                Restart inactivity timer
+
+
+        <span class="pc-k">CASE</span> GAME_OVEN
+
+            <span class="pc-k">IF</span> <span class="pc-e">ES_SCORE</span> received
+                Save oven score
+                Stop gameplay timers
+
+                <span class="pc-k">IF</span> oven score is 2
+                    Display undercooked reaction
+                <span class="pc-k">ELSE IF</span> oven score is 20
+                    Display perfectly cooked reaction
+                <span class="pc-k">ELSE IF</span> oven score is 200
+                    Display overcooked reaction
+
+                Start message timer
+
+            <span class="pc-k">IF</span> reaction message timer expires
+                Enter GAME_RESULTS
+                Display results introduction message
+                Display &quot;Time to eat!&quot;
+                Start message timer
+
+
+        <span class="pc-k">CASE</span> GAME_RESULTS
+
+            <span class="pc-k">IF</span> message timer expires
+                Calculate overall score
+
+                <span class="pc-k">IF</span> overall score is 13
+                    Display two-star result and feedback
+                    DispenseTreat()
+
+                <span class="pc-k">ELSE IF</span> overall score is 31
+                    Display three-star result and feedback
+                    DispenseTreat()
+
+                <span class="pc-k">ELSE</span>
+                    Display corresponding score and feedback
+
+                Start results timer (4 seconds)
+
+            <span class="pc-k">ELSE IF</span> results timer expires
+                ResetGame()
+
+
+        <span class="pc-k">CASE</span> GAME_RESET
+
+            <span class="pc-k">IF</span> reset message timer expires
+                ResetGame()
+
+
+<span class="pc-c">// Helper Functions</span>
+
+<span class="pc-h">CALCULATE OVERALL SCORE</span>
+    Overall score = Fridge score + Oven score
+
+
+<span class="pc-h">RESET GAME</span>
+
+    Stop inactivity, message, results, and game timers
+
+    Broadcast <span class="pc-e">ES_MOVE_STATE</span> (inactive) to all subsystem services
+
+    Clear introduction index
+    Clear fridge and oven scores
+    Reset elapsed game time
+
+    Enter GAME_INIT
+    Post <span class="pc-e">ES_INIT</span> to restore the welcome screen
+
+
+<span class="pc-h">RESET SUBSYSTEMS</span>
+
+    Broadcast <span class="pc-e">ES_MOVE_STATE</span> with parameter 0
+    Each subsystem returns to its inactive state
+
+
+<span class="pc-h">DISPENSE TREAT</span>
+
+    Create a new event
+    Set event type to <span class="pc-e">ES_TREAT_DISPENSE</span>
+    Set event parameter to 0
+    Post event to TreatService</code></pre>
 </div></details>
 </div>
 <div class="module sm-module" id="fridge-service">
@@ -60,8 +233,212 @@
 </figure>
 <p class="srcfiles"><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectSource/FridgeService.c" target="_blank" rel="noopener"><code>FridgeService.c</code></a><span class="sep" aria-hidden="true">|</span><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectHeaders/FridgeService.h" target="_blank" rel="noopener"><code>FridgeService.h</code></a></p>
 <details class="pseudo" id="pseudo-fridgeservice"><summary>View Pseudocode <span class="pseudo-for">· FridgeService</span></summary><div class="pseudo-body">
-<!-- PSEUDOCODE: FridgeService. Replace the next line with <pre class="pseudo-code">…</pre> -->
-<p class="pseudo-ph">Pseudocode to be added after review.</p>
+<pre class="pseudo-code"><code><span class="pc-h">INITIALIZE FridgeService</span>
+    Set current state to FRIDGE_INACTIVE
+    Clear ingredient purchases and quantities
+
+
+<span class="pc-h">RUN FridgeService(event)</span>
+
+<span class="pc-c">    // Global event handling</span>
+
+    <span class="pc-k">IF</span> main game requests FRIDGE_INACTIVE
+        Stop fridge message and quantity timers
+
+        <span class="pc-k">IF</span> fridge is currently active
+            Clear fridge LCD
+
+        Enter FRIDGE_INACTIVE
+
+    <span class="pc-k">IF</span> fridge door opens or closes during active selection
+        Post <span class="pc-e">ES_USER_ACTIVITY</span> to GameService
+
+
+<span class="pc-c">    // Main state machine</span>
+
+    <span class="pc-k">SWITCH</span> current state
+
+        <span class="pc-k">CASE</span> FRIDGE_INACTIVE
+
+            <span class="pc-k">IF</span> main game requests FRIDGE_WAIT_OPEN
+                Clear purchased ingredients and quantities
+                Reset ingredient selection and choice
+
+                Initialize fridge display
+                Enter FRIDGE_WAIT_OPEN
+
+                <span class="pc-k">IF</span> fridge door is already open
+                    Post <span class="pc-e">ES_DOOR_OPEN</span> to FridgeService
+
+
+        <span class="pc-k">CASE</span> FRIDGE_WAIT_OPEN
+
+            <span class="pc-k">IF</span> <span class="pc-e">ES_DOOR_OPEN</span> received
+                Enter FRIDGE_SELECT_INGREDIENT
+
+
+        <span class="pc-k">CASE</span> FRIDGE_SELECT_INGREDIENT
+
+            <span class="pc-k">IF</span> fridge door closes
+                Display unfinished-selection warning
+                Start fridge message timer
+
+            <span class="pc-k">IF</span> joystick direction received
+                Move ingredient selection within grid
+                Update highlighted ingredient on fridge LCD
+
+            <span class="pc-k">IF</span> action button is pressed
+                Read joystick position
+                Calculate initial quantity and bar width
+
+                Enter FRIDGE_SELECT_QUANTITY
+                Display quantity-selection screen
+                Start quantity update timer (50 ms)
+
+            <span class="pc-k">IF</span> fridge message timer expires
+                Restore fridge instruction
+
+
+        <span class="pc-k">CASE</span> FRIDGE_SELECT_QUANTITY
+
+            <span class="pc-k">IF</span> fridge door closes
+                Display quantity-selection warning
+                Start fridge message timer
+
+            <span class="pc-k">IF</span> quantity update timer expires
+                Read joystick position
+
+                <span class="pc-k">IF</span> movement exceeds activity threshold
+                    Post <span class="pc-e">ES_USER_ACTIVITY</span> to GameService
+
+                Calculate ingredient quantity
+                Calculate quantity bar width
+                Update fridge quantity display
+                Restart quantity update timer (50 ms)
+
+            <span class="pc-k">IF</span> action button is pressed
+                Stop quantity update timer
+
+                <span class="pc-k">IF</span> selected quantity is zero
+                    Remove ingredient from purchased list
+                <span class="pc-k">ELSE</span>
+                    Mark ingredient as purchased
+                    Save selected quantity
+
+                Enter FRIDGE_CHOICE
+                Default choice to Finish
+                Display Continue / Finish selection
+
+            <span class="pc-k">IF</span> fridge message timer expires
+                Restore fridge instruction
+
+
+        <span class="pc-k">CASE</span> FRIDGE_CHOICE
+
+            <span class="pc-k">IF</span> fridge door closes
+                Display unfinished-selection warning
+                Start fridge message timer
+
+            <span class="pc-k">IF</span> fridge message timer expires
+                Restore fridge instruction
+
+            <span class="pc-k">IF</span> joystick moves UP
+                Select Continue
+                Update choice display
+
+            <span class="pc-k">ELSE IF</span> joystick moves DOWN
+                Select Finish
+                Update choice display
+
+            <span class="pc-k">IF</span> action button is pressed
+
+                <span class="pc-k">IF</span> Continue is selected
+                    Enter FRIDGE_SELECT_INGREDIENT
+                    Display ingredient selection screen
+
+                <span class="pc-k">ELSE IF</span> Finish is selected
+
+                    <span class="pc-k">IF</span> at least one ingredient was purchased
+                        Calculate fridge score
+                        Post <span class="pc-e">ES_SCORE</span> to GameService
+
+                        Enter FRIDGE_WAIT_CLOSE
+                        Display instruction to close fridge
+
+                        <span class="pc-k">IF</span> fridge door is already closed
+                            Post <span class="pc-e">ES_DOOR_CLOSED</span> to FridgeService
+
+                    <span class="pc-k">ELSE</span>
+                        Display warning that no ingredients were selected
+
+                    Start fridge message timer
+
+
+        <span class="pc-k">CASE</span> FRIDGE_WAIT_CLOSE
+
+            <span class="pc-k">IF</span> fridge door closes
+                Stop fridge message timer
+                Enter FRIDGE_INACTIVE
+
+                Post <span class="pc-e">ES_MOVE_STATE</span> (GAME_MIXER) to GameService
+                Clear fridge LCD
+
+            <span class="pc-k">IF</span> fridge message timer expires
+                Display reminder to close fridge
+
+
+<span class="pc-c">// Helper Functions</span>
+
+<span class="pc-h">GET JOYSTICK QUANTITY</span>
+    Read joystick ADC value
+    Limit ADC value to calibrated range
+    Scale position to selected ingredient&#x27;s maximum quantity
+    Round to permitted quantity step size
+    Return calculated quantity
+
+
+<span class="pc-h">GET QUANTITY BAR WIDTH</span>
+    Read joystick ADC value
+    Limit ADC value to calibrated range
+    Scale ADC position to quantity bar width
+    Return calculated width
+
+
+<span class="pc-h">HAS PURCHASED INGREDIENTS</span>
+    FOR each ingredient
+        <span class="pc-k">IF</span> ingredient was purchased
+            Return TRUE
+
+    Return FALSE
+
+
+<span class="pc-h">CALCULATE FRIDGE SCORE</span>
+    Assume ingredient selection is correct
+    Assume quantities are correct
+    Set hasRequiredIngredient to FALSE
+
+    FOR each ingredient
+        <span class="pc-k">IF</span> purchase status does not match recipe
+            Mark ingredient selection as incorrect
+
+        <span class="pc-k">IF</span> ingredient is required AND was purchased
+            Set hasRequiredIngredient to TRUE
+
+            <span class="pc-k">IF</span> purchased quantity does not match recipe
+                Mark quantities as incorrect
+
+    <span class="pc-k">IF</span> no required ingredient was purchased
+        Mark quantities as incorrect
+
+    Set fridge score to 0
+
+    <span class="pc-k">IF</span> ingredient selection is correct
+        Add 10 points
+
+    <span class="pc-k">IF</span> quantities are correct
+        Add 1 point
+
+    Return fridge score</code></pre>
 </div></details>
 </div>
 <div class="module sm-module" id="mixer-service">
@@ -76,8 +453,56 @@
 </figure>
 <p class="srcfiles"><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectSource/MixerService.c" target="_blank" rel="noopener"><code>MixerService.c</code></a><span class="sep" aria-hidden="true">|</span><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectHeaders/MixerService.h" target="_blank" rel="noopener"><code>MixerService.h</code></a></p>
 <details class="pseudo" id="pseudo-mixerservice"><summary>View Pseudocode <span class="pseudo-for">· MixerService</span></summary><div class="pseudo-body">
-<!-- PSEUDOCODE: MixerService. Replace the next line with <pre class="pseudo-code">…</pre> -->
-<p class="pseudo-ph">Pseudocode to be added after review.</p>
+<pre class="pseudo-code"><code><span class="pc-h">INITIALIZE MixerService</span>
+    Set current state to MIXER_INACTIVE
+    Initialize mixer servo PWM
+    Set servo to stopped position
+
+
+<span class="pc-h">RUN MixerService(event)</span>
+
+<span class="pc-c">    // Global event handling</span>
+
+    <span class="pc-k">IF</span> main game requests MIXER_INACTIVE
+        Stop mixer servo
+        Stop mixer timer
+        Enter MIXER_INACTIVE
+
+
+<span class="pc-c">    // Main state machine</span>
+
+    <span class="pc-k">SWITCH</span> current state
+
+        <span class="pc-k">CASE</span> MIXER_INACTIVE
+
+            <span class="pc-k">IF</span> main game requests MIXER_WAIT_START
+                Enter MIXER_WAIT_START
+
+
+        <span class="pc-k">CASE</span> MIXER_WAIT_START
+
+            <span class="pc-k">IF</span> mixer button is pressed
+                Start mixer servo
+                Start mixer timer (5 seconds)
+                Enter MIXER_SPINNING
+
+
+        <span class="pc-k">CASE</span> MIXER_SPINNING
+
+            <span class="pc-k">IF</span> mixer timer expires
+                Stop mixer servo
+                Enter MIXER_INACTIVE
+
+                Post <span class="pc-e">ES_MOVE_STATE</span> (GAME_OVEN) to GameService
+
+
+<span class="pc-c">// Helper Functions</span>
+
+<span class="pc-h">SET SERVO PULSE WIDTH</span>
+    Convert requested pulse width from microseconds
+    into PWM timer ticks
+
+    Update mixer PWM output</code></pre>
 </div></details>
 </div>
 <div class="module sm-module" id="oven-service">
@@ -92,8 +517,86 @@
 </figure>
 <p class="srcfiles"><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectSource/OvenService.c" target="_blank" rel="noopener"><code>OvenService.c</code></a><span class="sep" aria-hidden="true">|</span><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectHeaders/OvenService.h" target="_blank" rel="noopener"><code>OvenService.h</code></a></p>
 <details class="pseudo" id="pseudo-ovenservice"><summary>View Pseudocode <span class="pseudo-for">· OvenService</span></summary><div class="pseudo-body">
-<!-- PSEUDOCODE: OvenService. Replace the next line with <pre class="pseudo-code">…</pre> -->
-<p class="pseudo-ph">Pseudocode to be added after review.</p>
+<pre class="pseudo-code"><code><span class="pc-h">INITIALIZE OvenService</span>
+    Set current state to OVEN_INACTIVE
+
+
+<span class="pc-h">RUN OvenService(event)</span>
+
+<span class="pc-c">    // Global event handling</span>
+
+    <span class="pc-k">IF</span> main game requests OVEN_INACTIVE
+        Stop oven timer
+        Enter OVEN_INACTIVE
+
+
+<span class="pc-c">    // Main state machine</span>
+
+    <span class="pc-k">SWITCH</span> current state
+
+        <span class="pc-k">CASE</span> OVEN_INACTIVE
+
+            <span class="pc-k">IF</span> main game requests OVEN_WAIT_START
+                Enter OVEN_WAIT_START
+
+
+        <span class="pc-k">CASE</span> OVEN_WAIT_START
+
+            <span class="pc-k">IF</span> oven button is pressed
+                Display YELLOW oven message
+                Start oven timer (4 seconds)
+                Enter OVEN_YELLOW
+
+
+        <span class="pc-k">CASE</span> OVEN_YELLOW
+
+            <span class="pc-k">IF</span> oven button is pressed
+                StopOven()
+
+            <span class="pc-k">ELSE IF</span> oven timer expires
+                Display GREEN oven message
+                Start oven timer (2 seconds)
+                Enter OVEN_GREEN
+
+
+        <span class="pc-k">CASE</span> OVEN_GREEN
+
+            <span class="pc-k">IF</span> oven button is pressed
+                StopOven()
+
+            <span class="pc-k">ELSE IF</span> oven timer expires
+                Display RED oven message
+                Start oven timer (4 seconds)
+                Enter OVEN_RED
+
+
+        <span class="pc-k">CASE</span> OVEN_RED
+
+            <span class="pc-k">IF</span> oven button is pressed
+                StopOven()
+
+            <span class="pc-k">ELSE IF</span> oven timer expires
+                StopOven()
+
+
+<span class="pc-c">// Helper Functions</span>
+
+<span class="pc-h">STOP OVEN</span>
+    Stop oven timer
+
+    <span class="pc-k">SWITCH</span> current oven state
+
+        <span class="pc-k">CASE</span> OVEN_YELLOW
+            Set oven score to 2
+
+        <span class="pc-k">CASE</span> OVEN_GREEN
+            Set oven score to 20
+
+        <span class="pc-k">CASE</span> OVEN_RED
+            Set oven score to 200
+
+    Post <span class="pc-e">ES_SCORE</span> with oven score to GameService
+    Enter OVEN_INACTIVE</code></pre>
 </div></details>
 </div>
 <div class="module sm-module" id="treat-service">
@@ -108,8 +611,88 @@
 </figure>
 <p class="srcfiles"><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectSource/TreatService.c" target="_blank" rel="noopener"><code>TreatService.c</code></a><span class="sep" aria-hidden="true">|</span><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectHeaders/TreatService.h" target="_blank" rel="noopener"><code>TreatService.h</code></a></p>
 <details class="pseudo" id="pseudo-treatservice"><summary>View Pseudocode <span class="pseudo-for">· TreatService</span></summary><div class="pseudo-body">
-<!-- PSEUDOCODE: TreatService. Replace the next line with <pre class="pseudo-code">…</pre> -->
-<p class="pseudo-ph">Pseudocode to be added after review.</p>
+<pre class="pseudo-code"><code><span class="pc-h">INITIALIZE TreatService</span>
+    Set current state to TREAT_IDLE
+    Initialize treat dispenser servo
+    Set servo to loading position
+
+
+<span class="pc-h">RUN TreatService(event)</span>
+
+<span class="pc-c">    // Main state machine</span>
+
+    <span class="pc-k">SWITCH</span> current state
+
+        <span class="pc-k">CASE</span> TREAT_IDLE
+
+            <span class="pc-k">IF</span> <span class="pc-e">ES_TREAT_DISPENSE</span> received
+                Begin moving servo toward drop position (1 second)
+                Enter TREAT_MOVING_TO_DROP
+
+
+        <span class="pc-k">CASE</span> TREAT_MOVING_TO_DROP
+
+            <span class="pc-k">IF</span> step timer expires
+                Move servo one step toward drop position
+
+                <span class="pc-k">IF</span> drop position reached
+                    Start pause timer (1 second)
+                    Enter TREAT_PAUSED_AT_DROP
+
+
+        <span class="pc-k">CASE</span> TREAT_PAUSED_AT_DROP
+
+            <span class="pc-k">IF</span> pause timer expires
+                Begin moving servo back to load position
+                Enter TREAT_MOVING_TO_LOAD
+
+
+        <span class="pc-k">CASE</span> TREAT_MOVING_TO_LOAD
+
+            <span class="pc-k">IF</span> step timer expires
+                Move servo one step toward load position
+
+                <span class="pc-k">IF</span> load position reached
+                    Enter TREAT_IDLE
+
+
+<span class="pc-c">// Helper Functions</span>
+
+<span class="pc-h">START MOVE (target position, movement duration)</span>
+    Save current servo position as starting position
+    Save requested target position
+
+    Reset movement step counter
+    Calculate number of steps from movement duration
+    and 20 ms step interval
+
+    <span class="pc-k">IF</span> calculated steps is zero
+        Use one step
+
+    Start step timer (20 ms)
+
+
+<span class="pc-h">STEP MOVE</span>
+    Increment movement step counter
+
+    Calculate next servo position by interpolating
+    between starting position and target position
+
+    Update servo PWM pulse width
+
+    <span class="pc-k">IF</span> final movement step reached
+        Return TRUE
+
+    <span class="pc-k">ELSE</span>
+        Restart step timer (20 ms)
+        Return FALSE
+
+
+<span class="pc-h">SET SERVO PULSE WIDTH</span>
+    Convert requested pulse width from microseconds
+    into PWM timer ticks
+
+    Update treat dispenser PWM output</code></pre>
 </div></details>
 </div>
 </section>
@@ -125,10 +708,73 @@
 <section>
 <h2 id="event-checkers">Event Checkers</h2>
 <p>Event checkers monitor hardware inputs and post events when relevant changes in input state are detected.</p>
-<div class="table-wrap sw-table "><table class="stack"><caption>Event checkers (EVENT_CHECK_LIST)</caption><thead><tr><th scope="col">Checker Function</th><th scope="col">Input Monitored</th><th scope="col">Event Posted</th></tr></thead><tbody><tr id="button-checker"><td><code>CheckButton()</code></td><td>Four pushbuttons through Button_HAL; posts only on a new press</td><td><code>ES_BUTTON</code> to all services</td></tr><tr id="joystick-checker"><td><code>CheckJoystick()</code></td><td>Joystick X and Y ADC through Joystick_HAL; one event per deflection, re-armed when the stick returns to center</td><td><code>ES_JOYSTICK</code> to all services</td></tr><tr id="door-checker"><td><code>CheckDoor()</code></td><td>Fridge door IR sensor through IR_HAL; posts on each open/closed change</td><td><code>ES_DOOR_OPEN</code> or <code>ES_DOOR_CLOSED</code> to FridgeService</td></tr></tbody></table></div>
-<div class="module" id="event-checkers-mod"><h3>EventCheckers</h3><p class="srcfiles"><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectSource/EventCheckers.c" target="_blank" rel="noopener"><code>EventCheckers.c</code></a><span class="sep" aria-hidden="true">|</span><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectHeaders/EventCheckers.h" target="_blank" rel="noopener"><code>EventCheckers.h</code></a></p><details class="pseudo" id="pseudo-event-checkers-mod"><summary>View Pseudocode <span class="pseudo-for">· EventCheckers</span></summary><div class="pseudo-body">
-<!-- PSEUDOCODE: EventCheckers. Replace the next line with <pre class="pseudo-code">…</pre> -->
-<p class="pseudo-ph">Pseudocode to be added after review.</p>
+<div class="module" id="event-checkers-mod"><span id="button-checker" class="anchor-alias"></span><span id="joystick-checker" class="anchor-alias"></span><span id="door-checker" class="anchor-alias"></span><h3>EventCheckers</h3><p class="srcfiles"><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectSource/EventCheckers.c" target="_blank" rel="noopener"><code>EventCheckers.c</code></a><span class="sep" aria-hidden="true">|</span><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectHeaders/EventCheckers.h" target="_blank" rel="noopener"><code>EventCheckers.h</code></a></p><details class="pseudo" id="pseudo-event-checkers-mod"><summary>View Pseudocode <span class="pseudo-for">· EventCheckers</span></summary><div class="pseudo-body">
+<pre class="pseudo-code"><code><span class="pc-h">CHECK BUTTON</span>
+
+    FOR each of the four buttons
+        Read current button state
+
+        <span class="pc-k">IF</span> button is pressed AND was previously released
+            Create <span class="pc-e">ES_BUTTON</span> event with button identifier
+            Broadcast event to all services
+
+        Save current button state for next check
+
+    Return whether an event was successfully posted
+
+
+<span class="pc-h">CHECK JOYSTICK</span>
+
+    Read joystick X and Y positions
+    Calculate each axis&#x27;s distance from center
+    Set direction to CENTER
+
+    <span class="pc-k">IF</span> horizontal movement is greater than vertical movement
+        <span class="pc-k">IF</span> X exceeds positive threshold
+            Set direction to RIGHT
+        <span class="pc-k">ELSE IF</span> X exceeds negative threshold
+            Set direction to LEFT
+
+    <span class="pc-k">ELSE</span>
+        <span class="pc-k">IF</span> Y exceeds positive threshold
+            Set direction to DOWN
+        <span class="pc-k">ELSE IF</span> Y exceeds negative threshold
+            Set direction to UP
+
+    <span class="pc-k">IF</span> both axes are within the release threshold
+        Allow a new joystick event
+
+    <span class="pc-k">ELSE IF</span> joystick is ready AND a direction was detected
+        Create <span class="pc-e">ES_JOYSTICK</span> event with detected direction
+        Broadcast event to all services
+
+        <span class="pc-k">IF</span> event was successfully posted
+            Require joystick to return to center
+            before another event can be generated
+
+    Return whether an event was successfully posted
+
+
+<span class="pc-h">CHECK DOOR</span>
+
+    Read current fridge door state from IR sensor
+
+    <span class="pc-k">IF</span> this is the first door check
+        Save the initial door state
+        Return FALSE
+
+    <span class="pc-k">IF</span> door state differs from previous reading
+        <span class="pc-k">IF</span> door is now open
+            Create <span class="pc-e">ES_DOOR_OPEN</span> event
+        <span class="pc-k">ELSE</span>
+            Create <span class="pc-e">ES_DOOR_CLOSED</span> event
+
+        Post event to FridgeService
+
+        <span class="pc-k">IF</span> event was successfully posted
+            Save current door state
+
+    Return whether an event was successfully posted</code></pre>
 </div></details></div>
 </section>
 
@@ -141,34 +787,690 @@
 <h2 id="hal">Hardware Abstraction Layers (HALs)</h2>
 <p>Hardware abstraction layers provide reusable interfaces between the higher-level game services and the PIC32 microcontroller peripherals.</p>
 <div class="module" id="button-hal"><h3>Button HAL</h3><p>Configures the action, mixer, oven and reset pushbuttons as digital inputs and reads each one (active low).</p><p class="srcfiles"><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectSource/Button_HAL.c" target="_blank" rel="noopener"><code>Button_HAL.c</code></a><span class="sep" aria-hidden="true">|</span><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectHeaders/Button_HAL.h" target="_blank" rel="noopener"><code>Button_HAL.h</code></a></p><details class="pseudo" id="pseudo-button-hal"><summary>View Pseudocode <span class="pseudo-for">· Button HAL</span></summary><div class="pseudo-body">
-<!-- PSEUDOCODE: Button HAL. Replace the next line with <pre class="pseudo-code">…</pre> -->
-<p class="pseudo-ph">Pseudocode to be added after review.</p>
+<pre class="pseudo-code"><code><span class="pc-h">INITIALIZE BUTTONS</span>
+
+    Configure action, mixer, oven, and reset button pins
+    as digital inputs
+
+    Disable analog functionality on reset button pin
+
+
+<span class="pc-h">CHECK IF BUTTON IS PRESSED (button)</span>
+
+    <span class="pc-k">SWITCH</span> requested button
+
+        <span class="pc-k">CASE</span> ACTION
+            Read action button input
+
+        <span class="pc-k">CASE</span> MIXER
+            Read mixer button input
+
+        <span class="pc-k">CASE</span> OVEN
+            Read oven button input
+
+        <span class="pc-k">CASE</span> RESET
+            Read reset button input
+
+        DEFAULT
+            Return FALSE
+
+    <span class="pc-k">IF</span> input is LOW
+        Return TRUE
+
+    <span class="pc-k">ELSE</span>
+        Return FALSE</code></pre>
 </div></details></div><div class="module" id="joystick-hal"><h3>Joystick HAL</h3><p>Configures the PIC32 ADC and reads the joystick's horizontal and vertical potentiometer outputs.</p><p class="srcfiles"><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectSource/Joystick_HAL.c" target="_blank" rel="noopener"><code>Joystick_HAL.c</code></a><span class="sep" aria-hidden="true">|</span><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectHeaders/Joystick_HAL.h" target="_blank" rel="noopener"><code>Joystick_HAL.h</code></a></p><details class="pseudo" id="pseudo-joystick-hal"><summary>View Pseudocode <span class="pseudo-for">· Joystick HAL</span></summary><div class="pseudo-body">
-<!-- PSEUDOCODE: Joystick HAL. Replace the next line with <pre class="pseudo-code">…</pre> -->
-<p class="pseudo-ph">Pseudocode to be added after review.</p>
+<pre class="pseudo-code"><code><span class="pc-h">INITIALIZE JOYSTICK ADC</span>
+
+    Configure X and Y joystick pins as analog inputs
+    Reset ADC control settings
+
+    Configure ADC conversion clock
+    Disable automatic channel scanning
+    Select manual sampling and conversion
+
+    Enable ADC module
+
+
+<span class="pc-h">READ JOYSTICK X</span>
+
+    Return ADC reading from channel 0
+
+
+<span class="pc-h">READ JOYSTICK Y</span>
+
+    Return ADC reading from channel 1
+
+
+<span class="pc-c">// Helper Functions</span>
+
+<span class="pc-h">READ ADC (channel)</span>
+
+    Select requested ADC input channel
+    Begin sampling analog voltage
+
+    Wait 1 ms for signal acquisition using core timer
+
+    Stop sampling to begin conversion
+    Wait until conversion completes
+
+    Return digital ADC reading</code></pre>
 </div></details></div><div class="module" id="ir-hal"><h3>IR HAL</h3><p>Configures the fridge door IR sensor input and reports whether the door is open.</p><p class="srcfiles"><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectSource/IR_HAL.c" target="_blank" rel="noopener"><code>IR_HAL.c</code></a><span class="sep" aria-hidden="true">|</span><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectHeaders/IR_HAL.h" target="_blank" rel="noopener"><code>IR_HAL.h</code></a></p><details class="pseudo" id="pseudo-ir-hal"><summary>View Pseudocode <span class="pseudo-for">· IR HAL</span></summary><div class="pseudo-body">
-<!-- PSEUDOCODE: IR HAL. Replace the next line with <pre class="pseudo-code">…</pre> -->
-<p class="pseudo-ph">Pseudocode to be added after review.</p>
+<pre class="pseudo-code"><code><span class="pc-h">INITIALIZE IR SENSOR</span>
+
+    Configure fridge door IR sensor pin as digital input
+
+
+<span class="pc-h">CHECK IF DOOR IS OPEN</span>
+
+    Read IR sensor digital input
+
+    <span class="pc-k">IF</span> sensor signal is HIGH
+        Return TRUE
+
+    <span class="pc-k">ELSE</span>
+        Return FALSE</code></pre>
 </div></details></div><div class="module" id="lcd-hal-mod"><span id="lcd-hal" class="anchor-alias"></span><h3>LCD HAL</h3><p>Drives the two ST7796S SPI LCDs (landscape kitchen, portrait fridge) sharing SPI1: initialization, chip select, and drawing of pixels, shapes, text and run-length-encoded bitmaps.</p><p class="srcfiles"><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectSource/LCD_HAL.c" target="_blank" rel="noopener"><code>LCD_HAL.c</code></a><span class="sep" aria-hidden="true">|</span><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectHeaders/LCD_HAL.h" target="_blank" rel="noopener"><code>LCD_HAL.h</code></a></p><details class="pseudo" id="pseudo-lcd-hal-mod"><summary>View Pseudocode <span class="pseudo-for">· LCD HAL</span></summary><div class="pseudo-body">
-<!-- PSEUDOCODE: LCD HAL. Replace the next line with <pre class="pseudo-code">…</pre> -->
-<p class="pseudo-ph">Pseudocode to be added after review.</p>
+<pre class="pseudo-code"><code><span class="pc-h">INITIALIZE LCD CONTROL PINS</span>
+
+    Save kitchen and fridge chip-select pins
+    Save shared data/command pin
+
+    Configure all control pins as digital outputs
+    Set both chip-select pins inactive
+    Set data/command pin to command mode
+
+
+<span class="pc-h">SOFTWARE RESET DISPLAYS</span>
+
+    Send software reset command to kitchen LCD
+    Send software reset command to fridge LCD
+    Wait for reset completion
+
+
+<span class="pc-h">INITIALIZE LCD (display)</span>
+
+    <span class="pc-k">IF</span> display is invalid
+        Return FALSE
+
+    Send command to exit sleep mode
+    Wait for display to wake up
+
+    Set pixel format to 16-bit RGB565
+
+    <span class="pc-k">IF</span> display is kitchen LCD
+        Set landscape orientation
+    <span class="pc-k">ELSE</span>
+        Set portrait orientation
+
+    Send display ON command
+    Return TRUE
+
+
+<span class="pc-h">DRAW PIXEL (display, x, y, color)</span>
+
+    Draw a one-pixel rectangle at requested coordinates
+
+
+<span class="pc-h">FILL RECTANGLE (display, coordinates, color)</span>
+
+    Validate display and drawing coordinates
+    Set LCD address window to rectangle boundaries
+
+    Begin pixel write
+
+    Convert RGB565 color to two bytes
+    Calculate number of pixels in rectangle
+
+    FOR each pixel in rectangle
+        Send color bytes over SPI
+
+    Finish pixel write
+
+
+<span class="pc-h">FILL SCREEN (display, color)</span>
+
+    Determine display width and height
+    Fill rectangle covering the entire display
+
+
+<span class="pc-h">DRAW CHARACTER (display, position, character, colors, scale)</span>
+
+    Validate character and drawing coordinates
+    Find character bitmap in font data
+
+    Determine visible character width
+
+    FOR each row and column of character
+        Determine whether font pixel is on or off
+        Select text or background color
+
+        Draw scaled pixel data to LCD
+
+
+<span class="pc-h">DRAW TEXT (display, region, text, colors, scale, alignment)</span>
+
+    Validate display and text region
+
+    Split text into lines that fit within region
+    Calculate line positions based on alignment
+
+    FOR each line
+        Draw characters using proportional spacing
+
+
+<span class="pc-h">DRAW BITMAP (display, position, bitmap, background)</span>
+
+    Validate display, bitmap, and coordinates
+    Set LCD address window
+
+    Begin pixel write
+
+    FOR each bitmap pixel
+        Determine pixel color from bitmap data
+        Send RGB565 pixel data over SPI
+
+    Finish pixel write
+
+
+<span class="pc-h">DRAW OUTLINE RECTANGLE (display, coordinates, color)</span>
+
+    Draw top and bottom borders
+    Draw left and right borders
+
+
+<span class="pc-h">DRAW CIRCLE (display, center, radius, color, filled)</span>
+
+    <span class="pc-k">IF</span> filled
+        Draw horizontal spans to fill circle
+    <span class="pc-k">ELSE</span>
+        Draw circle outline using symmetric points
+
+
+<span class="pc-h">DRAW BUTTON (display, center, radius, colors)</span>
+
+    Draw the button&#x27;s circular shape and outline
+    Use requested colors for the button and background
+
+
+<span class="pc-h">BLACKOUT DISPLAY (display)</span>
+
+    Fill selected display with black
+
+
+<span class="pc-c">// Helper Functions</span>
+
+<span class="pc-h">SELECT DISPLAY (display)</span>
+
+    Validate display
+    Deselect both LCDs
+
+    <span class="pc-k">IF</span> switching to a different display
+        Wait briefly before switching
+
+    Activate selected display&#x27;s chip-select line
+    Save selected display as last active
+
+
+<span class="pc-h">DESELECT DISPLAYS</span>
+
+    Set both chip-select lines inactive
+
+
+<span class="pc-h">SEND COMMAND WITH DATA (display, command, data)</span>
+
+    Validate display and command data
+
+    Set data/command pin to command mode
+    Select requested display
+    Send command byte over SPI
+
+    Set data/command pin to data mode
+
+    FOR each data byte
+        Send byte over SPI and wait for completion
+
+    Deselect both LCDs
+
+
+<span class="pc-h">SET ADDRESS WINDOW (display, coordinates)</span>
+
+    Validate coordinates against display dimensions
+
+    Send column-address boundaries
+    Send row-address boundaries
+
+    Return whether window was configured successfully
+
+
+<span class="pc-h">BEGIN PIXEL WRITE (display)</span>
+
+    Select requested display
+    Set data/command pin to command mode
+    Send memory-write command
+
+    Switch to data mode
+    Keep display selected
+
+
+<span class="pc-h">WRITE PIXEL DATA (bytes)</span>
+
+    FOR each byte
+        Wait for available SPI transmit buffer space
+        Queue byte for transmission
+        Discard unused received data
+
+
+<span class="pc-h">END PIXEL WRITE</span>
+
+    Wait until all SPI bytes finish transmitting
+    Discard remaining received data
+    Deselect both displays
+
+
+<span class="pc-h">GET DISPLAY DIMENSIONS (display)</span>
+
+    <span class="pc-k">IF</span> kitchen LCD
+        Return landscape width and height
+    <span class="pc-k">ELSE</span>
+        Return portrait width and height
+
+
+<span class="pc-h">GET RGB565 BYTES (color)</span>
+
+    Extract high byte and low byte
+    Return both bytes
+
+
+<span class="pc-h">GET CHARACTER BOUNDS (character)</span>
+
+    Read font bitmap
+    Find first and last visible columns
+    Return visible character width
+
+
+<span class="pc-h">GET CHARACTER ADVANCE (character, scale)</span>
+
+    Calculate scaled visible character width
+    Include spacing between characters
+    Return advance distance
+
+
+<span class="pc-h">DRAW TEXT LINE (display, region, text, alignment)</span>
+
+    Calculate text width using character advances
+    Determine starting position from alignment
+
+    FOR each character
+        Draw character
+        Advance horizontal position</code></pre>
 </div></details></div><div class="module" id="spi-hal"><h3>SPI HAL</h3><p>Configures and operates the PIC32 SPI module used by the LCD HAL. Built on the ME218 course starter file, completed by the team.</p><p class="srcfiles"><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectSource/PIC32_SPI_HAL_Starter.c" target="_blank" rel="noopener"><code>PIC32_SPI_HAL_Starter.c</code></a><span class="sep" aria-hidden="true">|</span><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectHeaders/PIC32_SPI_HAL.h" target="_blank" rel="noopener"><code>PIC32_SPI_HAL.h</code></a></p><details class="pseudo" id="pseudo-spi-hal"><summary>View Pseudocode <span class="pseudo-for">· SPI HAL</span></summary><div class="pseudo-body">
-<!-- PSEUDOCODE: SPI HAL. Replace the next line with <pre class="pseudo-code">…</pre> -->
-<p class="pseudo-ph">Pseudocode to be added after review.</p>
-</div></details></div><div class="module" id="pwm"><h3>PWM Control</h3><p>Generates the PWM pulses for the mixer and treat servos. Course-provided ME218 PWM library, used by MixerService and TreatService.</p><p class="srcfiles"><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectSource/PWM_PIC32.c" target="_blank" rel="noopener"><code>PWM_PIC32.c</code></a><span class="sep" aria-hidden="true">|</span><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectHeaders/PWM_PIC32.h" target="_blank" rel="noopener"><code>PWM_PIC32.h</code></a></p><details class="pseudo" id="pseudo-pwm"><summary>View Pseudocode <span class="pseudo-for">· PWM Control</span></summary><div class="pseudo-body">
-<!-- PSEUDOCODE: PWM Control. Replace the next line with <pre class="pseudo-code">…</pre> -->
-<p class="pseudo-ph">Pseudocode to be added after review.</p>
+<pre class="pseudo-code"><code><span class="pc-h">CONFIGURE SPI MODULE</span>
+
+    Validate requested SPI module
+    Disable SPI before configuring
+
+    Reset SPI control settings
+    Configure initial SPI operating parameters
+
+    Return configuration result
+
+
+<span class="pc-h">CONFIGURE SPI LEADER MODE</span>
+
+    Validate SPI module and sample phase
+
+    <span class="pc-k">IF</span> SPI is already enabled
+        Return FALSE
+
+    Enable leader mode
+    Configure input sampling phase
+    Configure SPI clock pin as digital output
+
+    Return TRUE
+
+
+<span class="pc-h">CONFIGURE SPI BIT TIME</span>
+
+    Validate requested SPI clock period
+
+    Calculate baud rate generator value
+    Set SPI baud rate
+
+    Return TRUE
+
+
+<span class="pc-h">CONFIGURE SPI PINS</span>
+
+    Validate requested peripheral pins
+
+    Map SPI data output to selected pin
+    Configure slave-select output if requested
+
+    Return configuration result
+
+
+<span class="pc-h">CONFIGURE SPI CLOCK AND DATA FORMAT</span>
+
+    Set clock idle state
+    Set active clock edge
+    Set transfer width
+
+    Enable or disable enhanced buffering as requested
+
+
+<span class="pc-h">ENABLE OR DISABLE SPI</span>
+
+    Validate requested SPI module
+    Update SPI enable state
+
+
+<span class="pc-h">SEND SPI1 BYTE (data)</span>
+
+    Write byte to SPI1 transmit buffer
+
+
+<span class="pc-h">SEND SPI1 BYTE AND WAIT (data)</span>
+
+    Wait until transmit buffer has space
+    Write byte to SPI1 transmit buffer
+
+    Wait until transmission has completed
+
+    Read and discard any received bytes
+
+
+<span class="pc-c">// Helper Functions</span>
+
+<span class="pc-h">SELECT SPI MODULE REGISTERS</span>
+
+    Select the registers associated with requested SPI module
+
+
+<span class="pc-h">VALIDATE SPI CONFIGURATION</span>
+
+    Verify module, clock settings, transfer width,
+    sample phase, and requested pin mappings
+
+    Return whether each setting is legal</code></pre>
 </div></details></div>
 </section>
 
 <section>
 <h2 id="display">Display Modules</h2>
 <div class="module" id="kitchen-display"><span id="typewriter" class="anchor-alias"></span><h3>KitchenDisplay</h3><p>Handles the kitchen LCD interface, including the welcome screen, Chef Gobbles dialogue, instructional graphics, stage icons, and GobbleWatch.</p><p class="srcfiles"><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectSource/KitchenDisplay.c" target="_blank" rel="noopener"><code>KitchenDisplay.c</code></a><span class="sep" aria-hidden="true">|</span><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectHeaders/KitchenDisplay.h" target="_blank" rel="noopener"><code>KitchenDisplay.h</code></a></p><details class="pseudo" id="pseudo-kitchen-display"><summary>View Pseudocode <span class="pseudo-for">· KitchenDisplay</span></summary><div class="pseudo-body">
-<!-- PSEUDOCODE: KitchenDisplay. Replace the next line with <pre class="pseudo-code">…</pre> -->
-<p class="pseudo-ph">Pseudocode to be added after review.</p>
+<pre class="pseudo-code"><code><span class="pc-h">WELCOME SCREEN</span>
+
+    Fill kitchen LCD with background color
+    Draw checkered border around screen
+
+    Display game title and decorative chef hat
+    Display &quot;Press START to begin!&quot;
+    Draw start button icon
+
+
+<span class="pc-h">INITIALIZE KITCHEN DISPLAY</span>
+
+    Clear gameplay area while preserving checkered border
+
+    Draw Chef Gobbles&#x27; speech bubble and outlined tail
+    Display initial Chef Gobbles introduction message
+
+    Draw Chef Gobbles character bitmap
+    Draw character nameplate
+
+
+<span class="pc-h">SHOW MESSAGE (message)</span>
+
+    Clear previous text inside speech bubble
+    Display new message while preserving bubble outline
+
+
+<span class="pc-h">SHOW INACTIVE MESSAGE</span>
+
+    Randomly select one of five inactivity messages
+    Display selected message in speech bubble
+
+
+<span class="pc-h">SHOW IMAGE (bitmap)</span>
+
+    Clear previous speech bubble contents
+    Retrieve requested bitmap from BITMAP module
+    Draw bitmap inside speech bubble
+
+
+<span class="pc-h">INITIALIZE GOBBLEWATCH</span>
+
+    Reset GobbleWatch message tracking
+
+    Clear GobbleWatch area
+    Display initial elapsed time of 0 seconds
+    Display initial Chef Gobbles timer commentary
+
+
+<span class="pc-h">UPDATE GAME TIMER (elapsed seconds)</span>
+
+    Convert elapsed time into GobbleWatch text
+
+    <span class="pc-k">IF</span> elapsed time is less than 20 seconds
+        Select first commentary message
+
+    <span class="pc-k">ELSE IF</span> elapsed time is less than 45 seconds
+        Select second commentary message
+
+    <span class="pc-k">ELSE IF</span> elapsed time is less than 60 seconds
+        Select third commentary message
+
+    <span class="pc-k">ELSE</span>
+        Select fourth commentary message
+
+    Clear and redraw elapsed time
+
+    <span class="pc-k">IF</span> selected commentary differs from previous commentary
+        Clear previous commentary
+        Display new commentary
+        Save current commentary selection
+
+
+<span class="pc-c">// Helper Functions</span>
+
+<span class="pc-h">DRAW SPEECH BUBBLE TAIL (position, size, colors)</span>
+
+    Draw larger triangular tail using outline color
+    Draw smaller triangular tail using fill color
+
+
+<span class="pc-h">DRAW TRIANGULAR TAIL (position, width, height, color)</span>
+
+    FOR each row of the tail
+        Calculate decreasing row width
+        Draw horizontal line using calculated width
+
+
+<span class="pc-h">DRAW CHECKERED BORDER</span>
+
+    FOR each column across display
+        FOR each of the two border rows
+            <span class="pc-k">IF</span> column and row form an alternating square
+                Draw colored square at top of display
+                Draw corresponding square at bottom
+
+    Draw horizontal divider lines around gameplay area</code></pre>
 </div></details></div><div class="module" id="fridge-display"><span id="partial-redraw" class="anchor-alias"></span><h3>FridgeDisplay</h3><p>Handles the refrigerator LCD interface, including ingredient browsing, selection indicators, quantity feedback, and confirmation screens.</p><p class="srcfiles"><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectSource/FridgeDisplay.c" target="_blank" rel="noopener"><code>FridgeDisplay.c</code></a><span class="sep" aria-hidden="true">|</span><a class="srcfile" href="https://github.com/mlyysimon/GobbleGobbleGadgets/blob/main/ME218AProject/ProjectHeaders/FridgeDisplay.h" target="_blank" rel="noopener"><code>FridgeDisplay.h</code></a></p><details class="pseudo" id="pseudo-fridge-display"><summary>View Pseudocode <span class="pseudo-for">· FridgeDisplay</span></summary><div class="pseudo-body">
-<!-- PSEUDOCODE: FridgeDisplay. Replace the next line with <pre class="pseudo-code">…</pre> -->
-<p class="pseudo-ph">Pseudocode to be added after review.</p>
+<pre class="pseudo-code"><code><span class="pc-h">INITIALIZE FRIDGE DISPLAY (purchased, quantities)</span>
+
+    Set selected ingredient to Pumpkin
+    Default Continue/Finish choice to Finish
+
+    Clear quantity and choice screen flags
+    Display ingredient selection grid
+
+
+<span class="pc-h">SET INGREDIENT SELECTION (ingredient, purchased)</span>
+
+    <span class="pc-k">IF</span> ingredient is invalid OR already selected
+        Return
+
+    Save previously selected ingredient
+    Update selected ingredient
+
+    Redraw border of previous ingredient
+    Redraw border of newly selected ingredient
+
+
+<span class="pc-h">SHOW INGREDIENTS (purchased, quantities)</span>
+
+    Mark quantity and choice screens as inactive
+    Clear fridge LCD
+
+    FOR each of the eight ingredients
+        Draw ingredient tile using current purchase information
+
+
+<span class="pc-h">SHOW QUANTITY (ingredient, unit, quantity, bar width)</span>
+
+    <span class="pc-k">IF</span> ingredient or unit is invalid
+        Return
+
+    Mark quantity screen as active
+    Mark choice screen as inactive
+
+    Reset previously displayed quantity and bar width
+    Clear fridge LCD
+
+    Display &quot;SELECT QUANTITY&quot; title
+    Draw selected ingredient icon and name
+
+    Draw quantity adjustment panel
+    Display quantity label and measurement unit
+    Draw quantity bar background
+
+    Display initial quantity and filled bar
+    Draw confirmation button instructions
+
+
+<span class="pc-h">UPDATE QUANTITY (quantity, bar width)</span>
+
+    <span class="pc-k">IF</span> quantity screen is not active
+        Return
+
+    Limit bar width to maximum display width
+
+    <span class="pc-k">IF</span> quantity differs from displayed quantity
+        Save new quantity
+        Redraw quantity number
+
+    <span class="pc-k">IF</span> new bar width is greater than previous width
+        Fill only the newly added portion of bar
+
+    <span class="pc-k">ELSE IF</span> new bar width is less than previous width
+        Clear only the portion no longer filled
+
+    Save current bar width
+
+
+<span class="pc-h">SHOW CHOICE SCREEN</span>
+
+    Mark quantity screen as inactive
+    Mark choice screen as active
+    Default selected option to Finish
+
+    Clear fridge LCD
+    Display confirmation heading and instructions
+
+    Draw Continue Ingredients option
+    Draw Finish Ingredients option
+    Draw confirmation button icon
+
+
+<span class="pc-h">SET CHOICE (select Continue)</span>
+
+    <span class="pc-k">IF</span> choice screen is not active
+        Return
+
+    <span class="pc-k">IF</span> requested choice is already selected
+        Return
+
+    Save new selected choice
+    Update borders of Continue and Finish options
+
+
+<span class="pc-h">SHOW CLOSE DOOR</span>
+
+    Mark quantity and choice screens as inactive
+    Clear fridge LCD
+    Display close-fridge-door bitmap
+
+
+<span class="pc-c">// Helper Functions</span>
+
+<span class="pc-h">DRAW INGREDIENT TILE (ingredient, purchased, quantities)</span>
+
+    Calculate tile location from ingredient index
+
+    <span class="pc-k">IF</span> ingredient has been purchased
+        Use purchased tile background
+    <span class="pc-k">ELSE</span>
+        Use normal tile background
+
+    <span class="pc-k">IF</span> ingredient is currently selected
+        Use selection border
+    <span class="pc-k">ELSE IF</span> ingredient was purchased
+        Use purchased border
+    <span class="pc-k">ELSE</span>
+        Use default border
+
+    Draw tile background and border
+    Draw ingredient bitmap and name
+
+    <span class="pc-k">IF</span> ingredient was purchased
+        Display its selected quantity
+
+
+<span class="pc-h">DRAW INGREDIENT BORDER (ingredient, purchased)</span>
+
+    Calculate tile location from ingredient index
+
+    <span class="pc-k">IF</span> ingredient is selected
+        Use selection border color
+    <span class="pc-k">ELSE IF</span> ingredient is purchased
+        Use purchased border color
+    <span class="pc-k">ELSE</span>
+        Use normal border color
+
+    Redraw only the four border edges
+
+
+<span class="pc-h">DRAW QUANTITY NUMBER (quantity)</span>
+
+    Convert quantity to text
+    Clear previous quantity number region
+    Display updated quantity
+
+
+<span class="pc-h">DRAW CHOICE OPTION (Continue or Finish)</span>
+
+    Determine option position
+
+    <span class="pc-k">IF</span> option is currently selected
+        Use highlighted border
+    <span class="pc-k">ELSE</span>
+        Use normal border
+
+    Draw option background and border
+    Display option label
+
+
+<span class="pc-h">DRAW CHOICE BORDER (Continue or Finish)</span>
+
+    Determine option position
+
+    <span class="pc-k">IF</span> option is currently selected
+        Use highlighted border color
+    <span class="pc-k">ELSE</span>
+        Use normal border color
+
+    Redraw only the four border edges</code></pre>
 </div></details></div>
 </section>
 

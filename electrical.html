@@ -14,160 +14,90 @@
   <div class="wrap">
     <div class="crumbs"><a href="index.html">Home</a> / <a href="engineering.html">Engineering Report</a> / Electrical Design</div>
     <h1>Electrical Design</h1>
-    <p class="lede">How the physical hardware is connected, powered and controlled: schematic, PIC32, inputs, displays, drivers, pin map and electrical tests.</p>
+    <p class="lede">How the kitchen’s hardware is connected: schematic, inputs and outputs of the PIC32.</p>
   </div>
 </header>
 <div class="wrap report-wrap">
   <aside class="toc" aria-label="Table of contents"></aside>
   <article class="report" id="main">
 
-<div class="callout warn"><b>Verification status.</b> No component values, part numbers, pin numbers or measurements on this page are verified yet. Tables show the structure the final report will use; cells marked <i>TBD</i> wait for the team's data.</div>
 <section>
-<h2 id="system-overview">Electrical system overview</h2>
-<p>All sensing and actuation runs through one PIC32. Low-power signals (buttons, the IR sensor, the joystick and the quantity slider) connect directly to input pins. The two displays share SPI. The mixer servo and the dispenser actuator are the high-current loads. [Describe how each is powered and driven so their current stays off the logic supply.]</p>
-<figure class="fig wide">
-        <div class="frame zoomable">
-          <svg viewBox="0 0 940 500" role="img" aria-label="Block diagram: inputs to PIC32 to outputs">
-            <style>.b{fill:#fff;stroke:#603D2C;stroke-width:2.5}.t{font:600 15px Figtree,sans-serif;fill:#3F271C}.s{font:500 12px 'JetBrains Mono',monospace;fill:#87644F}.l{stroke:#BD6D3E;stroke-width:2.5;fill:none;marker-end:url(#ar)}</style>
-            <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#BD6D3E"/></marker></defs>
-            <text x="20" y="28" class="t">Inputs</text><text x="760" y="28" class="t">Outputs</text>
-            <g>
-              <rect class="b" x="20" y="48" width="200" height="60" rx="10"/><text x="36" y="74" class="t">IR door sensor</text><text x="36" y="94" class="s">digital, GPIO</text>
-              <rect class="b" x="20" y="128" width="200" height="60" rx="10"/><text x="36" y="154" class="t">Analog joystick</text><text x="36" y="174" class="s">2 axes, ADC</text>
-              <rect class="b" x="20" y="208" width="200" height="60" rx="10"/><text x="36" y="234" class="t">Quantity slider</text><text x="36" y="254" class="s">slide pot, ADC</text>
-              <rect class="b" x="20" y="288" width="200" height="60" rx="10"/><text x="36" y="314" class="t">Push buttons</text><text x="36" y="334" class="s">start, confirm, mixer, oven</text>
-            </g>
-            <rect x="300" y="48" width="340" height="380" rx="18" fill="#FBEBD2" stroke="#603D2C" stroke-width="3"/>
-            <text x="470" y="80" text-anchor="middle" class="t" style="font-size:18px">PIC32 microcontroller</text>
-            <rect x="330" y="98" width="280" height="44" rx="8" fill="#F4C987" stroke="#603D2C" stroke-width="2"/><text x="470" y="126" text-anchor="middle" class="t">GameService</text>
-            <g class="s" text-anchor="middle">
-              <rect x="330" y="160" width="132" height="40" rx="8" fill="#E3ECD9" stroke="#603D2C" stroke-width="2"/><text x="396" y="185">FridgeService</text>
-              <rect x="478" y="160" width="132" height="40" rx="8" fill="#E3ECD9" stroke="#603D2C" stroke-width="2"/><text x="544" y="185">MixerService</text>
-              <rect x="330" y="212" width="132" height="40" rx="8" fill="#E3ECD9" stroke="#603D2C" stroke-width="2"/><text x="396" y="237">OvenService</text>
-              <rect x="478" y="212" width="132" height="40" rx="8" fill="#E3ECD9" stroke="#603D2C" stroke-width="2"/><text x="544" y="237">TreatService</text>
-              <rect x="330" y="270" width="280" height="40" rx="8" fill="#fff" stroke="#603D2C" stroke-width="2"/><text x="470" y="295">KitchenDisplay · FridgeDisplay</text>
-              <rect x="330" y="322" width="280" height="40" rx="8" fill="#fff" stroke="#603D2C" stroke-width="2" stroke-dasharray="5 4"/><text x="470" y="347">Event checkers · Timers</text>
-              <rect x="330" y="374" width="280" height="40" rx="8" fill="#fff" stroke="#603D2C" stroke-width="2"/><text x="470" y="399">HAL: Button · Joystick · IR · SPI</text>
-            </g>
-            <g>
-              <rect class="b" x="720" y="48" width="200" height="60" rx="10"/><text x="736" y="74" class="t">Kitchen LCD</text><text x="736" y="94" class="s">SPI</text>
-              <rect class="b" x="720" y="128" width="200" height="60" rx="10"/><text x="736" y="154" class="t">Fridge LCD</text><text x="736" y="174" class="s">SPI</text>
-              <rect class="b" x="720" y="208" width="200" height="60" rx="10"/><text x="736" y="234" class="t">Mixer servo</text><text x="736" y="254" class="s">rotates bowl</text>
-              <rect class="b" x="720" y="288" width="200" height="60" rx="10"/><text x="736" y="314" class="t">Treat dispenser</text><text x="736" y="334" class="s">actuator (TBD)</text>
-            </g>
-            <path class="l" d="M220 78 H300"/><path class="l" d="M220 158 H300"/><path class="l" d="M220 238 H300"/><path class="l" d="M220 318 H300"/>
-            <path class="l" d="M640 78 H720"/><path class="l" d="M640 158 H720"/><path class="l" d="M640 238 H720"/><path class="l" d="M640 318 H720"/>
-            <rect x="300" y="450" width="340" height="40" rx="10" fill="#fff" stroke="#603D2C" stroke-width="2" stroke-dasharray="6 4"/>
-            <text x="470" y="475" text-anchor="middle" class="s">Power: [insert verified supply rails]</text>
-          </svg>
-        </div>
-        <figcaption>Conceptual block diagram drawn from the project brief. Click to enlarge. [Insert verified system block diagram]</figcaption>
-      </figure>
+<h2 id="overview">Electrical Overview</h2>
+<span id="system-overview" class="anchor-alias"></span>
+<p>The electrical system integrates user inputs, sensors, graphical displays, and servo motors through a PIC32MX170F256B microcontroller. The PIC32 processes button, joystick, and infrared sensor signals while controlling two LCD displays, the mixer motor, and the treat dispenser.</p>
 </section>
+
 <section>
-<h2 id="schematic">Full circuit schematic</h2>
-<p>The complete schematic will be shown full width here, with a downloadable PDF and enlarged views of each sheet.</p>
-<figure class="fig wide"><div class="ph" data-kind="diagram" style="min-height:440px"><div><strong>Full circuit schematic</strong>[Insert verified electrical schematic]</div></div><figcaption>Complete kitchen schematic. [Add sheet list and PDF link]</figcaption></figure>
+<h2 id="schematic">Circuit Schematic</h2>
+<figure class="fig sm-hand elec-sch">
+  <button type="button" class="sm-view" data-full="img/electrical/gobble-gobble-gadgets-schematic.jpg" data-title="Figure 1. Electrical schematic" aria-label="Enlarge Figure 1, electrical schematic">
+    <img src="img/electrical/gobble-gobble-gadgets-schematic.jpg" width="2048" height="1448" alt="KiCad schematic of the Gobble Gobble Gadgets kitchen: PIC32MX170F256B with power input, four buttons, programming header, KY-023 joystick, IR sensor, two ST7796S screens, treat servo and mixer servo." decoding="async">
+    <span class="sm-zoom-hint" aria-hidden="true">Click to enlarge</span>
+  </button>
+  <figcaption><b>Figure 1.</b> Electrical schematic of the Gobble Gobbles’ Kitchen system. <a class="sm-orig" href="img/electrical/gobble-gobble-gadgets-schematic.jpg" target="_blank" rel="noopener">Open full-size image</a></figcaption>
+</figure>
+<p class="todo-note"><span>To be added</span> Higher-resolution KiCad export of the schematic. The image above is the 2048 × 1448 export from the team’s electrical notes.</p>
+<p class="todo-note"><span>To be added</span> Final electrical changes not reflected in the original schematic (Rev C-S, 2026-11-05).</p>
 </section>
+
 <section>
-<h2 id="pic32">PIC32 microcontroller</h2>
-<p>Keeping every station on one microcontroller means one clock, one event queue and no board-to-board communication to debug. The cost is that every software service must stay quick; see <a href="software.html#framework">the event-driven framework</a>.</p>
-<div class="table-wrap"><table class=stack><caption>PIC32 resources used</caption><thead><tr><th>Resource</th><th>Used for</th><th>Details</th></tr></thead><tbody><tr><td>Part number</td><td>Main controller</td><td class=tbd>TBD</td></tr><tr><td>Digital I/O</td><td>Buttons, IR sensor, chip selects, driver enables</td><td class=tbd>TBD</td></tr><tr><td>ADC</td><td>Joystick X/Y, quantity slider</td><td class=tbd>TBD</td></tr><tr><td>SPI</td><td>Kitchen LCD, Fridge LCD</td><td class=tbd>TBD</td></tr><tr><td>Timers / PWM</td><td>Framework timers, servo control signal</td><td class=tbd>TBD</td></tr><tr><td>Clock configuration</td><td>System and peripheral clocks</td><td class=tbd>TBD</td></tr></tbody></table></div>
-<p>[Add the reasoning for this PIC32 part, clock configuration and any pin-count or peripheral constraints that shaped the design.]</p>
+<h2 id="inputs">Inputs</h2>
+
+<h3 id="buttons">Push Buttons</h3>
+<p>Four push buttons:</p>
+<ul>
+  <li><b>Button 1</b> for Start Game in the welcome section and Confirm Selection in the ingredient selection in the fridge section</li>
+  <li><b>Button 2</b> for Reset; active throughout the game</li>
+  <li><b>Button 3</b> for Start Mixer in the mixer section</li>
+  <li><b>Button 4</b> for Start/Stop Oven in the oven section; press once to start the oven, and press again to stop the oven</li>
+</ul>
+<p>Each of the system’s push buttons is wired as an active-low input. One side of the switch connects to ground and the other to a PIC32 digital input pin, and a 10k pull-up resistor ties the pin to 3.3V. When the button is released, the resistor holds the pin at high, which prevents the input from floating. When the button is pressed, the switch connects the pin to the ground, so the pin reads logic low.</p>
+
+<h3 id="ir-sensor">IR Emitter/Receiver</h3>
+<p>The Sunfounder ST0050 module emits infrared beams and measures how much light bounces back from the nearby object. The clear LED acts as an IR emitter, and the black tinted LED is an IR receiver. When the fridge door closes, the door reflects off the IR beam and changes the resistance in the IR receiver, producing voltage change signals that get delivered to pin RA4.</p>
+
+<h3 id="joystick">Joystick</h3>
+<span id="slider" class="anchor-alias"></span>
+<p>The KY-023 joystick contains 2 axis of motion, which corresponds to 2 potentiometers. Depending on the stick’s position, each axis outputs a voltage that gets delivered to the corresponding analog input pin (RA0 for X and RA1 for Y) on the PIC32 microcontroller, where the ADC converts each voltage to a count from 0 to 1023. Since the joystick press button is not used, the SW pin on the joystick is connected to a 10k pull-up resistor. The joystick is powered with 3.3V.</p>
 </section>
+
 <section>
-<h2 id="power">Power distribution</h2>
-<p>[Describe the supply (wall adapter, bench supply or battery), each voltage rail, what it powers, and how servo and actuator current is kept off the logic rail.]</p>
-<div class="table-wrap"><table class=stack><caption>Power budget <span class="ex">Example content</span></caption><thead><tr><th>Rail</th><th>Source</th><th>Loads</th><th>Estimated current</th><th>Measured current</th></tr></thead><tbody><tr><td>Logic</td><td class=tbd>TBD</td><td>PIC32, sensors, LCD logic</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Display backlight</td><td class=tbd>TBD</td><td>Kitchen LCD, Fridge LCD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Actuators</td><td class=tbd>TBD</td><td>Mixer servo, dispenser actuator</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr></tbody></table></div>
+<h2 id="outputs">Outputs</h2>
+
+<h3 id="lcds">TFT LCD Displays</h3>
+<p>Two 320 x 480 SPI Module TFT LCD Display Screen are used in our system. One screen is used as the main display in the kitchen, which shows the welcome screen, the stage icons (fridge, mixer, and oven), the timing, the messages, and the final results. The other screen is used in the fridge to display ingredients and quantities. Both screens connect to the PIC32 through a single SPI bus, sharing the clock line (RB14), the SDO line (RB8), the DC line (RB13), and the reset line (RB15); but each screen has a separate chip select line so that the PIC32 can address one screen at a time.</p>
+
+<h3 id="continuous-servo">Continuous Rotation Servo</h3>
+<span id="motors" class="anchor-alias"></span>
+<p>To implement the mixer motion, we used the continuous servo FS90R to drive the rotation of the bowl. The FS90R is connected to the RB11 pin on the PIC32, which sends a pulse every 20 ms, and the width of the pulse sets the speed and direction of the servo. The servo is powered from the 5V rail, within its 4.8V to 6V operating range, with a ground shared with the PIC32.</p>
+
+<h3 id="positional-servo">Positional Servo</h3>
+<p>The treat dispenser is driven by the DF9GMS positional servo with 180 degrees of travel, controlled by the pulse width input from the RB7 pin on the PIC32. The servo is powered by the 5V rail, which is within the servo’s 4.8V to 6V operating range, and the ground is shared with the PIC32 for a common reference point. A 470uF capacitor is placed across the servo’s supply pins to supply the brief current surge when the servo motor starts.</p>
+
+<p class="todo-note"><span>To be added</span> Complete PIC32 pin-assignment table.</p>
 </section>
+
 <section>
-<h2 id="buttons">Button inputs</h2>
-<p>Each push button connects to a digital input with a defined idle level, so an unpressed button never floats. Mechanical contacts bounce for a short time when pressed; the Button HAL filters this in software so one press produces one <code>ES_BUTTON</code>.</p>
-<figure class="fig"><div class="ph" data-kind="diagram" style="min-height:200px"><div><strong>Button input circuit</strong>[Insert button schematic excerpt with pull resistor values]</div></div><figcaption>Typical button input as built.</figcaption></figure>
-<p><a class="play-link" href="play.html#welcome"><span data-icon="welcome"></span>Press the virtual start button</a></p>
+<h2 id="power">Power Distribution &amp; Electrical Modifications</h2>
+<div class="callout warn placeholder-block"><b>To be completed:</b> Final 3.3 V and 5 V power distribution, shared grounding, LCD regulator modifications, and power-related integration changes.</div>
 </section>
-<section>
-<h2 id="joystick">Joystick input</h2>
-<p>The joystick contains two potentiometers, one per axis, each producing a voltage that the PIC32's ADC converts to a number. Software classifies the readings into directions using thresholds with a dead zone around center, so small wobbles do not move the cursor (<a href="software.html#joystick-checker">joystick event checker</a>).</p>
-<figure class="fig"><div class="ph" data-kind="diagram" style="min-height:200px"><div><strong>Joystick wiring</strong>[Insert joystick schematic excerpt]</div></div><figcaption>Joystick connections to two ADC inputs.</figcaption></figure>
-<p><a class="play-link" href="play.html#fridge"><span data-icon="fridge"></span>Move the virtual joystick</a></p>
-</section>
-<section>
-<h2 id="slider">Slider and ADC inputs</h2>
-<p>The quantity slider is a slide potentiometer wired as a voltage divider. Its ADC reading is mapped to an ingredient amount by <code>FridgeService</code>.</p>
-<figure class="fig"><div class="ph" data-kind="diagram" style="min-height:180px"><div><strong>Slider wiring</strong>[Insert slider schematic excerpt]</div></div><figcaption>Quantity slider connection to the ADC.</figcaption></figure>
-<div class="table-wrap"><table class=stack><caption>ADC channels <span class="ex">Example content</span></caption><thead><tr><th>Signal</th><th>ADC channel</th><th>Range seen</th><th>Threshold(s) / mapping</th></tr></thead><tbody><tr><td>Joystick X</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Joystick Y</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Quantity slider</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr></tbody></table></div>
-</section>
-<section>
-<h2 id="ir-sensor">IR fridge sensor</h2>
-<p>An IR sensor at the fridge door produces a digital signal that changes when the door opens or closes. <code>DoorIsOpen()</code> reads it, and <code>CheckDoor()</code> turns a change into <code>ES_DOOR_OPEN</code> or a door-closed event.</p>
-<figure class="fig"><div class="ph" data-kind="diagram" style="min-height:220px"><div><strong>IR sensor circuit</strong>[Insert IR emitter / detector schematic and conditioning circuit]</div></div><figcaption>IR door sensor interface.</figcaption></figure>
-<p>[Add sensor part, emitter drive current, output conditioning and placement in the door frame. Test data: <a href="#sensor-tests">sensor testing</a>.]</p>
-<p><a class="play-link" href="play.html#fridge"><span data-icon="fridge"></span>Open the virtual fridge</a><a class="play-link" href="play.html#fridge"><span data-icon="video"></span>Watch the physical fridge</a></p>
-</section>
-<section>
-<h2 id="displays">Display connections</h2>
-<p>The Kitchen LCD and Fridge LCD each need power, backlight, SPI data and clock, a chip select and control lines. [Add the display modules used, their controllers and resolution.]</p>
-<figure class="fig"><div class="ph" data-kind="diagram" style="min-height:200px"><div><strong>Display wiring</strong>[Insert display connection schematic]</div></div><figcaption>Display connections to the PIC32.</figcaption></figure>
-</section>
-<section>
-<h2 id="spi">SPI communication</h2>
-<p>[Document SPI clock rate, mode, bus sharing and chip-select timing. Include a logic-analyzer capture of a display write.]</p>
-<figure class="fig"><div class="ph" data-kind="camera" style="min-height:180px"><div><strong>SPI capture</strong>[Insert logic analyzer capture of an SPI transfer]</div></div><figcaption>SPI transfer to a display.</figcaption></figure>
-</section>
-<section>
-<h2 id="motors">Servo and actuator interfaces</h2>
-<p>The mixer uses a servo: the PIC32 sends a control signal that sets the servo's angle, and the servo rotates the mixing bowl. [Document the servo model, how it is powered, and the control signal (pin, timing).] The treat dispenser actuator is described below it.</p>
-<figure class="fig"><div class="ph" data-kind="diagram" style="min-height:220px"><div><strong>Mixer servo circuit</strong>[Insert verified mixer servo power and signal schematic]</div></div><figcaption>Mixer servo connection.</figcaption></figure>
-<figure class="fig"><div class="ph" data-kind="diagram" style="min-height:200px"><div><strong>Dispenser actuator circuit</strong>[Insert verified dispenser actuator schematic]</div></div><figcaption>Treat dispenser actuator drive.</figcaption></figure>
-<p><a class="play-link" href="play.html#mixer"><span data-icon="mixer"></span>Rotate the virtual mixing bowl</a></p>
-</section>
-<section>
-<h2 id="other-outputs">Other outputs</h2>
-<p>[Document any lights, sound or other feedback outputs as implemented, with their drive circuits. Delete this section if there are none.]</p>
-<div class="table-wrap"><table class=stack><caption>Other outputs</caption><thead><tr><th>Output</th><th>Purpose</th><th>Drive circuit</th><th>Pin</th></tr></thead><tbody><tr><td>[Indicator lights, if implemented]</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>[Audio, if implemented]</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr></tbody></table></div>
-</section>
-<section>
-<h2 id="pins">GPIO and pin assignments</h2>
-<h3 id="io">Inputs and outputs at a glance</h3>
-<div class="table-wrap">
-        <table class="stack">
-          <caption>Every physical input and output and the software that owns it</caption>
-          <thead><tr><th>Device</th><th>Type</th><th>Interface</th><th>Owning software</th><th>Station</th></tr></thead>
-          <tbody>
-            <tr><td>IR door sensor</td><td>Input</td><td>Digital GPIO</td><td><code>DoorIsOpen()</code>, <code>CheckDoor()</code></td><td><a href="play.html#fridge">Fridge</a></td></tr>
-            <tr><td>Analog joystick</td><td>Input</td><td>ADC</td><td><code>CheckJoystick()</code>, Joystick HAL</td><td><a href="play.html#fridge">Fridge</a></td></tr>
-            <tr><td>Quantity slider</td><td>Input</td><td>ADC</td><td><code>FridgeService</code></td><td><a href="play.html#fridge">Fridge</a></td></tr>
-            <tr><td>Push buttons</td><td>Input</td><td>Digital GPIO</td><td>Button HAL, <code>ES_BUTTON</code></td><td>All</td></tr>
-            <tr><td>Kitchen LCD</td><td>Output</td><td>SPI</td><td><code>KitchenDisplay</code>, LCD HAL</td><td>All</td></tr>
-            <tr><td>Fridge LCD</td><td>Output</td><td>SPI</td><td><code>FridgeDisplay</code>, LCD HAL</td><td><a href="play.html#fridge">Fridge</a></td></tr>
-            <tr><td>Mixer servo</td><td>Output</td><td class="tbd">Servo control signal (TBD)</td><td><code>MixerService</code></td><td><a href="play.html#mixer">Mixer</a></td></tr>
-            <tr><td>Treat dispenser actuator</td><td>Output</td><td class="tbd">TBD</td><td><code>TreatService</code></td><td><a href="play.html#results">Treat</a></td></tr>
-          </tbody>
-        </table>
-      </div>
-<h3 id="pin-map">Pin map</h3>
-<div class="table-wrap"><table class=stack><caption>Pin map</caption><thead><tr><th>Signal</th><th>Direction / type</th><th>PIC32 pin</th><th>Software owner</th></tr></thead><tbody><tr><td>IR door sensor</td><td>Digital in</td><td class=tbd>TBD</td><td>IR HAL</td></tr><tr><td>Joystick X</td><td>Analog in</td><td class=tbd>TBD</td><td>Joystick HAL</td></tr><tr><td>Joystick Y</td><td>Analog in</td><td class=tbd>TBD</td><td>Joystick HAL</td></tr><tr><td>Quantity slider</td><td>Analog in</td><td class=tbd>TBD</td><td>FridgeService</td></tr><tr><td>Start/action button</td><td>Digital in</td><td class=tbd>TBD</td><td>Button HAL</td></tr><tr><td>Confirm button</td><td>Digital in</td><td class=tbd>TBD</td><td>Button HAL</td></tr><tr><td>Mixer button</td><td>Digital in</td><td class=tbd>TBD</td><td>Button HAL</td></tr><tr><td>Oven start / stop</td><td>Digital in</td><td class=tbd>TBD</td><td>Button HAL</td></tr><tr><td>SPI clock / data</td><td>SPI</td><td class=tbd>TBD</td><td>SPI HAL</td></tr><tr><td>Kitchen LCD chip select</td><td>Digital out</td><td class=tbd>TBD</td><td>LCD HAL</td></tr><tr><td>Fridge LCD chip select</td><td>Digital out</td><td class=tbd>TBD</td><td>LCD HAL</td></tr><tr><td>Mixer servo signal</td><td>Servo control out (TBD)</td><td class=tbd>TBD</td><td>MixerService</td></tr><tr><td>Dispenser actuator</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td>TreatService</td></tr></tbody></table></div>
-</section>
-<section>
-<h2 id="verification">Electrical verification and testing</h2>
-<div class="callout warn"><b>No measured results yet.</b> Every result cell is <i>TBD</i> until the team adds real data.</div>
-<p>Each circuit is verified on the bench before it joins the integrated kitchen. System-level integration and final play-testing are covered in <a href="process.html#integration">Design Process</a>.</p>
-<h3 id="bring-up">Electrical bring-up checks</h3>
-<div class="table-wrap"><table class=stack><caption>Bring-up checks <span class="ex">Example content</span></caption><thead><tr><th>Step</th><th>Subsystem</th><th>Pass criterion</th><th>Status</th></tr></thead><tbody><tr><td>1</td><td>Power and PIC32</td><td>Rails in spec; heartbeat output toggles</td><td class=tbd>TBD</td></tr><tr><td>2</td><td>Kitchen LCD over SPI</td><td>Test pattern draws correctly</td><td class=tbd>TBD</td></tr><tr><td>3</td><td>Fridge LCD</td><td>Both displays update independently</td><td class=tbd>TBD</td></tr><tr><td>4</td><td>Buttons</td><td>One event per press</td><td class=tbd>TBD</td></tr><tr><td>5</td><td>IR sensor</td><td>Door open/close detected every time</td><td class=tbd>TBD</td></tr><tr><td>6</td><td>Joystick and pot</td><td>Directions classified correctly</td><td class=tbd>TBD</td></tr><tr><td>7</td><td>Mixer servo</td><td>Rotates the bowl on command</td><td class=tbd>TBD</td></tr><tr><td>8</td><td>Dispenser driver</td><td>Actuator responds on command</td><td class=tbd>TBD</td></tr></tbody></table></div>
-<h3 id="measurements">Electrical measurements</h3>
-<div class="table-wrap"><table class=stack><caption>Electrical measurements</caption><thead><tr><th>Measurement</th><th>Expected</th><th>Measured</th><th>Pass?</th></tr></thead><tbody><tr><td>Logic rail voltage</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Actuator rail under load</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Peak current</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr></tbody></table></div>
-<figure class="fig"><div class="ph" data-kind="camera" style="min-height:200px"><div><strong>Oscilloscope capture</strong>[Insert scope capture, e.g. servo control signal]</div></div><figcaption>Example scope capture.</figcaption></figure>
-<h3 id="sensor-tests">Sensor testing</h3>
-<div class="table-wrap"><table class=stack><caption>Sensor test results</caption><thead><tr><th>Sensor</th><th>Test</th><th>Trials</th><th>Correct</th><th>Notes</th></tr></thead><tbody><tr><td>IR door</td><td>Open / close cycles</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Joystick</td><td>Each direction</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Quantity slider</td><td>Each amount</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr></tbody></table></div>
-<h3 id="motor-tests">Servo and actuator tests</h3>
-<div class="table-wrap"><table class=stack><caption>Servo and actuator results</caption><thead><tr><th>Test</th><th>Trials</th><th>Successes</th><th>Notes</th></tr></thead><tbody><tr><td>Mixer servo bowl rotation</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr><tr><td>Dispenser actuation</td><td class=tbd>TBD</td><td class=tbd>TBD</td><td class=tbd>TBD</td></tr></tbody></table></div>
-<p>Debugging stories behind the hardest electrical bugs are collected in <a href="wisdom.html">Gems of Wisdom</a>.</p>
-</section>
-<section>
-<h2 id="bom">Bill of materials</h2>
-<p>Electrical parts are listed in the single <a href="mechanical.html#bom-electrical">complete project BOM</a> on the Mechanical Design page.</p>
-</section>
+
+<dialog class="zoom-view" id="zoom-view" aria-labelledby="zv-title">
+  <div class="zv-bar">
+    <p id="zv-title" class="zv-title">Schematic</p>
+    <div class="zv-tools">
+      <button type="button" data-zv="out" aria-label="Zoom out">−</button>
+      <span class="zv-level" aria-live="polite">100%</span>
+      <button type="button" data-zv="in" aria-label="Zoom in">+</button>
+      <button type="button" data-zv="fit">Fit</button>
+      <button type="button" data-zv="actual">1:1</button>
+      <a class="zv-open" href="#" target="_blank" rel="noopener">Full image</a>
+      <button type="button" class="zv-close" data-zv="close" aria-label="Close">×</button>
+    </div>
+  </div>
+  <div class="zv-stage" tabindex="0" aria-label="Schematic view. Drag or use arrow keys to pan; plus and minus to zoom."><img class="zv-img" alt=""></div>
+</dialog>
+<script src="js/software.js" defer></script>
 
     <nav class="prevnext" aria-label="Report pages" style="padding-bottom:0"><a class="btn ghost small" href="mechanical.html">← 3. Mechanical Design</a><a class="btn small" href="software.html">5. Software Design →</a></nav>
   </article>

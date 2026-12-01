@@ -114,7 +114,7 @@
       <div><h4>Report quick links</h4><ul>
         <li><a href="function.html">Function</a></li>
         <li><a href="electrical.html#schematic">Complete schematic</a></li>
-        <li><a href="software.html#source">Header and code listings</a></li>
+        <li><a href="software.html#source">Firmware source code</a></li>
         <li><a href="mechanical.html#bom">Complete project BOM</a></li>
         <li><a href="wisdom.html">Gems of Wisdom</a></li></ul></div>
     </div>`;

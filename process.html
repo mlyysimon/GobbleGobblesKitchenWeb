@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261130c">
+<link rel="stylesheet" href="css/style.css?v=20261201n">
 </head>
 <body data-page="process">
 <header class="report-head">
@@ -95,13 +95,12 @@
 
 <h3 id="cp1-prototyping">Early prototyping &amp; feedback</h3>
 <p>In parallel with the initial system design, we began prototyping critical components. We developed an early CAD model and 3D-printed prototype of the treat dispenser. During our checkpoint discussion, we received feedback on preventing treats from flipping over during dispensing, highlighting an important consideration for the dispenser's mechanical design.</p>
+<p class="quick-link"><a href="mechanical.html#dispenser-testing">See the early treat dispenser prototypes in Mechanical Design <span aria-hidden="true">→</span></a></p>
 
 <h3 id="cp1-challenges">Early technical challenges</h3>
 <p>One of our first software challenges was developing the LCD hardware abstraction layer (HAL) to communicate with the graphical displays. This required interpreting the LCD controller's datasheet, understanding its initialization sequence, and implementing command and pixel-data transfers over SPI.</p>
 <p>We also planned how to interface two LCDs using a single PIC32 SPI module, sharing the communication lines while assigning each display its own chip-select signal. At this stage, we were still working on bringing up the first display and establishing reliable communication, laying the groundwork for the kitchen and fridge interfaces developed in later checkpoints.</p>
 <figure class="fig dev-photo"><div class="frame zoomable"><img src="img/checkpoints/cp1-lcd-hello-world.jpg" width="750" height="1000" alt="Graphical LCD on a breadboard setup showing &quot;Hello World!&quot;, a highlighted welcome line, and a row of test characters" loading="lazy"></div><figcaption>Initial LCD bring-up demonstrating SPI communication, text rendering, and font testing.</figcaption></figure>
-
-<p class="ref-links"><span>Related engineering:</span> <a href="electrical.html#schematic">Electrical Schematics</a> <a href="software.html#game-service">Software State Machines</a></p>
 </section>
 
 <section class="ms">
@@ -125,11 +124,6 @@
   </figure>
 </div>
 
-<h3 id="cp2-demonstration">Checkpoint demonstration</h3>
-<p>For the checkpoint, we demonstrated basic user-input handling, servo actuation, graphical display functionality, and software state transitions. Although the framework could navigate through the complete game sequence, the individual cooking stations had not yet been implemented with their full gameplay functionality.</p>
-<p>This checkpoint established the foundation for integrating the subsystem behaviors, sensors, and timing logic required for the complete game.</p>
-
-<p class="ref-links"><span>Related engineering:</span> <a href="software.html#game-service">Software State Machines</a> <a href="software.html#display">Display Software</a> <a href="mechanical.html#fridge">Fridge Construction</a></p>
 </section>
 
 <section class="ms">
@@ -156,7 +150,7 @@
 <p class="saga-beat">Enter Karl, our last hope.</p>
 <p>Fortunately, Karl helped us discover that the displays themselves had survived! The excessive voltage had damaged the onboard voltage regulators rather than the LCD controllers. With his guidance, we desoldered the damaged regulators and bridged the appropriate connections at U1 to bypass them. Once supplied directly with a regulated 3.3 V, both displays came back to life.</p>
 <p>We then adjusted our power distribution setup to use a separate 3.3 V supply capable of delivering sufficient current to operate the displays reliably.</p>
-<p>What initially appeared to be a catastrophic failure became one of our most memorable troubleshooting experiences and a valuable lesson in understanding power regulation, supply requirements, and the circuitry behind our components.</p>
+<p>Praise Karl for his massive brain and ingenuity 🦃🙏!</p>
 </div>
 
 <div class="saga">
@@ -164,7 +158,6 @@
 <p>As the individual subsystems were integrated, the growing number of wires and components made our breadboard setup increasingly difficult to manage. Some resistor leads had not been trimmed close enough to the breadboard, leaving exposed conductors that could touch neighboring connections.</p>
 <p>These unintended contacts caused intermittent behavior that was difficult to trace. In one particularly frustrating instance, the fridge ingredient-selection sequence stopped functioning correctly because the IR door sensor's connections were contacting other wires, interfering with reliable door detection.</p>
 <p>Because these problems appeared only after integrating components that had previously worked independently, identifying their causes required lengthy debugging sessions. We had to inspect physical connections and troubleshoot interactions between subsystems rather than assuming the issue originated in the software.</p>
-<p>These experiences reinforced the importance of careful wiring practices, properly trimmed component leads, secure connections, and systematic testing as hardware systems become more complex.</p>
 </div>
 </section>
 
@@ -185,6 +178,6 @@
     <nav class="prevnext" aria-label="Report pages" style="padding-bottom:0"><a class="btn ghost small" href="function.html">← 1. Function</a><a class="btn small" href="mechanical.html">3. Mechanical Design →</a></nav>
   </article>
 </div>
-<script src="js/site.js?v=20261130c"></script>
+<script src="js/site.js?v=20261201n"></script>
 </body>
 </html>

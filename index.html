@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261130c">
+<link rel="stylesheet" href="css/style.css?v=20261201n">
 </head>
 <body data-page="home">
 <main id="main">
@@ -18,16 +18,14 @@
       <span class="pill">Stanford ME218A · Fall 2026</span>
       <h1>Gobble Gobbles' Kitchen</h1>
       <p class="home-sub">Welcome to Chef Gobbles' Kitchen!</p>
-      <p class="home-blurb">A miniature, Thanksgiving-themed kitchen where you cook a pumpkin pie for a very impatient turkey chef, using real controls, displays and moving parts.</p>
+      <p class="home-blurb">A miniature, Thanksgiving-themed kitchen where you bake a pumpkin pie for a very impatient turkey chef, Chef Gobbles.</p>
       <div class="cta">
         <a class="btn" href="play.html">Play &amp; Learn</a>
         <a class="btn alt" href="engineering.html">Engineering Report</a>
       </div>
     </div>
     <figure class="home-hero-photo">
-      <!-- Completed-kitchen photo: replace this placeholder with
-           <img src="img/home/kitchen.jpg" width="1200" height="1500" alt="The completed Gobble Gobbles' Kitchen"> -->
-      <div class="hero-photo-ph"><span class="hero-ph-chef" data-chef="full"></span><span>Photo of the finished kitchen coming soon</span></div>
+      <img src="img/home/finished-kitchen.jpg" width="1600" height="1119" alt="A player using the joystick at the finished Gobble Gobbles' Kitchen while Chef Gobbles introduces himself on the kitchen display" fetchpriority="high">
     </figure>
   </div>
 </section>
@@ -43,7 +41,7 @@
     </div>
     <div class="home-stages" id="gameplay">
       <h3>How a game goes</h3>
-      <ol class="stage-line"><li><a href="play.html#welcome"><span class="stage-ico" data-icon="welcome"></span><b>Welcome</b><span>Chef Gobbles sets the challenge</span></a></li><li><a href="play.html#fridge"><span class="stage-ico" data-icon="fridge"></span><b>Fridge</b><span>Pick ingredients and amounts</span></a></li><li><a href="play.html#mixer"><span class="stage-ico" data-icon="mixer"></span><b>Mixer</b><span>Mix the batter</span></a></li><li><a href="play.html#oven"><span class="stage-ico" data-icon="oven"></span><b>Oven</b><span>Stop in the green zone</span></a></li><li><a href="play.html#results"><span class="stage-ico" data-icon="results"></span><b>Treat &amp; Results</b><span>See your score and earn a treat</span></a></li></ol>
+      <ol class="stage-line"><li><a href="play.html#welcome"><span class="stage-ico" data-icon="welcome"></span><b>Welcome</b><span>Chef Gobbles sets the challenge</span></a></li><li><span class="stage-act" title="Press the Start/Action button"><span class="act-icons" aria-hidden="true"><svg viewBox="0 0 20 20" class="act-btn"><circle cx="10" cy="10" r="8.5" fill="#F3E6D3" stroke="#3F271C" stroke-width="1.6"/><circle cx="10" cy="10" r="5.2" fill="#2A211C" stroke="#3F271C" stroke-width="1.2"/></svg></span><span class="sr-only">Press the Start/Action button, then</span></span><a href="play.html#fridge"><span class="stage-ico" data-icon="fridge"></span><b>Fridge</b><span>Pick ingredients and amounts</span></a></li><li><span class="stage-act" title="Use the joystick and Start/Action button"><span class="act-icons" aria-hidden="true"><svg viewBox="0 0 20 20" class="act-joy"><rect x="3" y="14" width="14" height="4" rx="1.5" fill="#8B6B4E" stroke="#3F271C" stroke-width="1.2"/><path d="M10 14V8" stroke="#3F271C" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="6" r="3.6" fill="#2A211C" stroke="#3F271C" stroke-width="1"/></svg><svg viewBox="0 0 20 20" class="act-btn"><circle cx="10" cy="10" r="8.5" fill="#F3E6D3" stroke="#3F271C" stroke-width="1.6"/><circle cx="10" cy="10" r="5.2" fill="#2A211C" stroke="#3F271C" stroke-width="1.2"/></svg></span><span class="sr-only">Use the joystick and Start/Action button, then</span></span><a href="play.html#mixer"><span class="stage-ico" data-icon="mixer"></span><b>Mixer</b><span>Mix the batter</span></a></li><li><span class="stage-act" title="Press the Mixer button"><span class="act-icons" aria-hidden="true"><svg viewBox="0 0 20 20" class="act-btn"><circle cx="10" cy="10" r="8.5" fill="#F3E6D3" stroke="#3F271C" stroke-width="1.6"/><circle cx="10" cy="10" r="5.2" fill="#C8352E" stroke="#3F271C" stroke-width="1.2"/></svg></span><span class="sr-only">Press the Mixer button, then</span></span><a href="play.html#oven"><span class="stage-ico" data-icon="oven"></span><b>Oven</b><span>Bake it!</span></a></li><li><span class="stage-act" title="Press the Oven button"><span class="act-icons" aria-hidden="true"><svg viewBox="0 0 20 20" class="act-btn"><circle cx="10" cy="10" r="8.5" fill="#F3E6D3" stroke="#3F271C" stroke-width="1.6"/><circle cx="10" cy="10" r="5.2" fill="#F2A93B" stroke="#3F271C" stroke-width="1.2"/></svg></span><span class="sr-only">Press the Oven button, then</span></span><a href="play.html#results"><span class="stage-ico" data-icon="results"></span><b>Treat &amp; Results</b><span>See your score and earn a treat</span></a></li></ol>
       <p class="stage-note">Tap a stage to try it in Play &amp; Learn.</p>
     </div>
   </div>
@@ -52,10 +50,15 @@
 <section class="home-band alt" id="gallery">
   <div class="wrap">
     <h2>Watch the Kitchen in Action</h2>
-    <p class="lede home-lede">Real footage of the finished kitchen, one station at a time.</p>
-    <ul class="clip-row">
+    <p class="lede home-lede">Real footage of the finished kitchen: a full game first, then each station up close.</p>
+    <figure class="feature-video">
+      <video controls playsinline preload="none" width="1280" height="720" poster="img/home/00-full-gameplay-poster.jpg"><source src="media/home/00-full-gameplay.mp4" type="video/mp4">Your browser cannot play this video. <a href="media/home/00-full-gameplay.mp4">Download it</a>.</video>
+      <figcaption>Full gameplay, start to finish (1:57)</figcaption>
+    </figure>
+    <h3 class="clip-row-h">Station by station</h3>
+    <ul class="clip-row clip-row-sm">
         <li><button type="button" class="clip-thumb" data-video="media/home/01-welcome.mp4" data-title="Welcome" aria-haspopup="dialog">
-          <span class="clip-poster"><img src="img/home/01-welcome-poster.jpg" width="540" height="960" alt=""><span class="clip-play" aria-hidden="true"></span><span class="clip-len">0:31</span></span>
+          <span class="clip-poster"><img src="img/home/01-welcome-poster.jpg" width="540" height="960" alt=""><span class="clip-play" aria-hidden="true"></span><span class="clip-len">0:23</span></span>
           <span class="clip-name">Welcome</span><span class="sr-only"> (play video)</span></button></li>
         <li><button type="button" class="clip-thumb" data-video="media/home/02-fridge.mp4" data-title="Fridge" aria-haspopup="dialog">
           <span class="clip-poster"><img src="img/home/02-fridge-poster.jpg" width="540" height="960" alt=""><span class="clip-play" aria-hidden="true"></span><span class="clip-len">0:49</span></span>
@@ -78,17 +81,13 @@
       <!-- Team photo: add <img class="team-photo" src="img/home/team.jpg" alt="..."> here when available -->
     </div>
     <ul class="people">
-        <li class="person"><span class="person-avatar" data-chef="head" aria-hidden="true"></span><b>Caroline Geiger</b>
-          <!-- Program / major: add as <span class="person-major">...</span> when provided --></li>
-        <li class="person"><span class="person-avatar" data-chef="head" aria-hidden="true"></span><b>Michelle Simon</b>
-          <!-- Program / major: add as <span class="person-major">...</span> when provided --></li>
-        <li class="person"><span class="person-avatar" data-chef="head" aria-hidden="true"></span><b>Xinai Zhang</b>
-          <!-- Program / major: add as <span class="person-major">...</span> when provided --></li>
+        <li class="person"><span class="person-avatar" data-chef="head" aria-hidden="true"></span><span class="person-text"><b>Caroline Geiger</b><span class="person-major">B.S. in Electrical Engineering</span></span></li>
+        <li class="person"><span class="person-avatar"><img src="img/team/michelle-simon.jpg" width="360" height="360" alt="Michelle Simon" loading="lazy"></span><span class="person-text"><b>Michelle Simon</b><span class="person-major">M.S. in Bioengineering</span></span></li>
+        <li class="person"><span class="person-avatar"><img src="img/team/xinai-zhang.jpg" width="360" height="360" alt="Xinai Zhang" loading="lazy"></span><span class="person-text"><b>Xinai Zhang</b><span class="person-major">M.S. in Mechanical Engineering</span></span></li>
     </ul>
     <div class="ack" id="acknowledgments">
       <h3>Acknowledgments</h3>
-      <p>Thank you to everyone who helped us along the way.</p>
-      <!-- Add specific thanks (teaching team, TAs, lab staff, play-testers) here -->
+      <p>Big thank you to Karl and the TAs, Taylor &amp; Marissa, without whom we definitely would not have made it to the showcase!</p>
     </div>
     <p class="repo" id="repository"><!-- Source repository: add <a href="https://github.com/...">View the source on GitHub</a> here --></p>
   </div>
@@ -101,7 +100,7 @@
   <div class="vm-body"><video id="vm-video" controls playsinline preload="none"></video></div>
 </dialog>
 
-<script src="js/site.js?v=20261130c"></script>
-<script src="js/home.js?v=20261130c"></script>
+<script src="js/site.js?v=20261201n"></script>
+<script src="js/home.js?v=20261201n"></script>
 </body>
 </html>

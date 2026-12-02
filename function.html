@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261130c">
+<link rel="stylesheet" href="css/style.css?v=20261201n">
 </head>
 <body data-page="function">
 <header class="report-head">
@@ -25,44 +25,113 @@
 <h2 id="overview">Game Overview</h2>
 <p>Gobble Gobbles' Kitchen is an interactive cooking game developed for Stanford's ME218A Smart Product Design course. Players are challenged to prepare a pumpkin pie under the watchful eye of Chef Gobbles, an impatient turkey who guides them through the cooking process.</p>
 <p>The game takes place in a miniature physical kitchen consisting of a fridge, mixer, oven, and treat dispenser. Through a combination of physical controls, graphical displays, and motorized components, players navigate the cooking stations while receiving instructions and feedback from Chef Gobbles.</p>
+<p>The recipe for Gorbon Gabsey's Pumpkin Pie, listing each ingredient and amount that allows for a perfect pie, is printed on a card on the floor of the kitchen stage for the player to follow.</p>
 <figure class="fig wide fn-photo">
-  <div class="ph" data-kind="camera"><div><strong>The finished kitchen</strong>[Insert photo of the finished physical kitchen]</div></div>
-  <figcaption>Gobble Gobbles' Kitchen: fridge, mixer, oven and treat dispenser. Photo to be supplied.</figcaption>
+  <div class="frame zoomable"><img src="img/function/finished-kitchen.jpg" width="1800" height="1350" alt="The finished miniature kitchen: silver fridge, green stand mixer, sink counter with red and yellow arcade buttons, silver oven with a round window, wall cabinet framing the kitchen display, a recipe card, and a joystick and button panel on a wood-look floor" decoding="async"></div>
+  <figcaption>The finished Gobble Gobbles' Kitchen: fridge, mixer, sink, oven, wall-cabinet display, and the joystick and button control panel.</figcaption>
 </figure>
 </section>
 
 <section>
 <h2 id="sequence">Gameplay Sequence</h2>
-<ol class="fn-flow" aria-label="Station order"><li><a href="#fridge"><span class="fn-ico" data-icon="fridge"></span><span>Fridge</span></a></li><li><a href="#mixer"><span class="fn-ico" data-icon="mixer"></span><span>Mixer</span></a></li><li><a href="#oven"><span class="fn-ico" data-icon="oven"></span><span>Oven</span></a></li><li><a href="#treat"><span class="fn-ico" data-icon="results"></span><span>Results</span></a></li></ol>
-<p id="welcome">The game begins when the player presses the start/action button. Chef Gobbles introduces the cooking challenge on the kitchen LCD and directs the player to the fridge.</p>
-<p id="fridge">At the fridge, the player opens the door to access an ingredient-selection interface on a dedicated LCD. Using a joystick, the player navigates between ingredients, adjusts quantities using a slider, and confirms selections with a button. Once ingredient selection is completed and the fridge is closed, the game advances to the mixer.</p>
-<p id="mixer">The player then activates the mixer using its dedicated button. A servo-driven mechanism rotates the mixing bowl to simulate the mixing process before the player proceeds to the oven.</p>
-<p id="oven">At the oven, the player initiates the baking sequence. Chef Gobbles indicates the current oven phase (yellow, green, or red), and the player must press the oven button during the green window to achieve the best baking result.</p>
-<p id="treat">After baking, the game displays the player's final score and determines whether a treat will be dispensed, completing the cooking experience.</p>
+<ol class="fn-flow" aria-label="Station order"><li><span class="fn-step"><span class="fn-ico" data-icon="fridge"></span><span>Fridge</span></span></li><li><span class="fn-step"><span class="fn-ico" data-icon="mixer"></span><span>Mixer</span></span></li><li><span class="fn-step"><span class="fn-ico" data-icon="oven"></span><span>Oven</span></span></li><li><span class="fn-step"><span class="fn-ico" data-icon="results"></span><span>Results</span></span></li></ol>
+<ol class="steps">
+<li id="welcome"><h3 id="step-start">Starting the game</h3><ul>
+  <li>The kitchen display shows a welcome screen.</li>
+  <li>The player presses the Start/Action button.</li>
+  <li>Chef Gobbles introduces himself on the kitchen LCD and asks the player to make a pumpkin pie for him to evaluate.</li>
+  <li>He then displays an icon of a fridge.</li>
+</ul></li>
+<li id="fridge"><h3 id="step-ingredients"><span class="fn-ico step-ico" data-icon="fridge" aria-hidden="true"></span>Selecting ingredients</h3><ul>
+  <li>The player opens the fridge. An IR sensor inside the fridge detects the door opening.</li>
+  <li>The fridge LCD displays a grid of selectable ingredients.</li>
+  <li>The player uses the joystick to choose an ingredient and the Start/Action button to confirm the selection.</li>
+  <li>The fridge LCD updates to show a quantity selection screen.</li>
+</ul></li>
+<li><h3 id="step-quantity"><span class="fn-ico step-ico" data-icon="fridge" aria-hidden="true"></span>Selecting the quantity</h3><ul>
+  <li>The player uses the joystick's horizontal motion as an analog input to set how much of the ingredient to add.</li>
+  <li>The player presses the Start/Action button while holding the joystick in the chosen position to confirm the quantity.</li>
+  <li>The fridge LCD updates to show a confirmation screen.</li>
+  <li><b>Additional feature:</b> selecting a quantity of 0 deselects the ingredient, so it is no longer purchased.</li>
+</ul></li>
+<li><h3 id="step-continue"><span class="fn-ico step-ico" data-icon="fridge" aria-hidden="true"></span>Selecting more ingredients or finishing</h3><ul>
+  <li>On the confirmation screen, the player uses the joystick's vertical motion to toggle between Continue and Finish.</li>
+  <li>On Continue, the player repeats Steps 2 and 3 until they are done selecting ingredients for the pumpkin pie.</li>
+  <li>On Finish, the fridge LCD displays an icon of a closed fridge.</li>
+</ul>
+<p class="step-note"><b>Easter egg:</b> at any point during Steps 2 to 4, if the player closes the fridge door before finishing ingredient and quantity selection, Chef Gobbles reminds the player that they haven't finished with the fridge.</p></li>
+<li><h3 id="step-close"><span class="fn-ico step-ico" data-icon="fridge" aria-hidden="true"></span>Closing the fridge door</h3><ul>
+  <li>The player closes the fridge door before proceeding. The IR sensor detects the door closing.</li>
+  <li>Once the door is closed, Chef Gobbles points the player to the mixer.</li>
+</ul>
+<p class="step-note"><b>Easter egg:</b> if the player takes too long to close the door, Chef Gobbles yells at them from the kitchen display as a reminder!</p></li>
+<li id="mixer"><h3 id="step-mix"><span class="fn-ico step-ico" data-icon="mixer" aria-hidden="true"></span>Mixing</h3><ul>
+  <li>The player presses the Mixer button to start mixing.</li>
+  <li>A servo rotates the mixing bowl.</li>
+  <li>After a few seconds, the mixer stops by itself and Chef Gobbles points the player to the oven.</li>
+</ul></li>
+<li id="oven"><h3 id="step-bake"><span class="fn-ico step-ico" data-icon="oven" aria-hidden="true"></span>Start baking</h3><ul>
+  <li>The player presses the Oven button to start the oven.</li>
+  <li>Chef Gobbles calls out the colors Yellow, Green, and Red on the kitchen display.</li>
+</ul></li>
+<li><h3 id="step-stop"><span class="fn-ico step-ico" data-icon="oven" aria-hidden="true"></span>Stop baking</h3><ul>
+  <li>The player presses the Oven button again to stop the oven.</li>
+  <li>Ideally, the button is pressed while Chef Gobbles says Green, for a good bake time.</li>
+  <li>If the player takes too long and doesn't press the button again, Chef Gobbles stops the oven for them, but the pie will definitely be burnt!</li>
+  <li>Once the oven stops, Chef Gobbles gives feedback on how the baking went and then tastes the pie.</li>
+</ul></li>
+<li id="treat"><h3 id="step-results"><span class="fn-ico step-ico" data-icon="results" aria-hidden="true"></span>Results</h3><ul>
+  <li>After tasting the pie, Chef Gobbles gives a score for how well the player made the pumpkin pie.</li>
+  <li>If the player did well (see <a href="#scoring">Scoring and Completion</a>), a Chocolate Reese's pie is dispensed into the oven: a servo rotates the dispenser wheel, dropping the treat down the tube and chute.</li>
+  <li>The game then returns to the welcome screen.</li>
+</ul>
+<p class="step-note"><b>Easter egg:</b> every one of the 12 possible combinations of fridge and oven results has its own feedback from Chef Gobbles.</p></li>
+</ol>
+
+<h3 id="timeouts">Throughout the game</h3>
+<ul class="throughout">
+  <li><b>GobbleWatch:</b> from the fridge stage onward, a GobbleWatch in the bottom right of the kitchen display shows the elapsed time, with Chef Gobbles providing increasingly impatient commentary as time passes.</li>
+  <li><b>Resetting:</b> if the player remains inactive for 20 seconds, or presses the reset button next to the kitchen display, the game resets to the welcome screen.</li>
+</ul>
+<p class="step-note"><b>Easter egg:</b> if the player takes 100 seconds or more to play, Chef Gobbles insults the player and restarts the game.</p>
 </section>
 
-<section>
-<h2 id="controls">Controls and Feedback</h2>
-<p>Two graphical LCDs provide gameplay instructions on the kitchen display and ingredient-selection information on the fridge display. Physical buttons, a joystick, a slider, and the fridge door allow players to interact with the kitchen.</p>
-<p>Chef Gobbles provides humorous commentary throughout the game, while the displays and physical mechanisms communicate the current activity and its outcome.</p>
-<p id="timeouts">A running game timer tracks the player's progress, with Chef Gobbles offering increasingly impatient commentary as time passes. If the player remains inactive for 20 seconds or exceeds the overall 100-second game limit, the game times out and resets to its initial state.</p>
-</section>
 
 <section>
 <h2 id="scoring">Scoring and Completion</h2>
-<p>The game evaluates the player's ingredient selections, quantities, and oven timing. Performance across these stages contributes to the final score.</p>
+<p>The game evaluates three things: which ingredients the player selected, the quantities of those ingredients, and when the oven was stopped. Each earns a point or not.</p>
+
+<h3 id="score-ingredients">Ingredient selection</h3>
+<p>The player earns a point if all the correct ingredients are selected, with no extra ingredients, and 0 otherwise.</p>
+
+<h3 id="score-quantities">Quantities</h3>
+<ul>
+  <li>Quantities are evaluated only for the correct ingredients the player selected, so the player is not penalized a second time for selecting incorrect ingredients.</li>
+  <li>If all of the correct ingredients that were selected have the correct amounts, a point is earned. If some or all of them are incorrect, the score is 0.</li>
+  <li>If no correct ingredients are selected, the quantities score stays 0.</li>
+</ul>
+
+<h3 id="score-oven">Oven timing</h3>
+<p>The oven score is determined by the phase in which the oven is stopped: yellow (underbaked), green (perfectly baked) or red (burnt, including when Chef Gobbles stops the oven for the player).</p>
+
+<h3 id="score-overall">Computing the overall score</h3>
+<p>Each stage records its result with its own number, chosen so that adding them together always produces a unique total:</p>
+<div class="table-wrap"><table class=stack><caption>Score values used by the firmware</caption><thead><tr><th>Stage</th><th>Result</th><th>Value</th></tr></thead><tbody><tr><td>Ingredient selection</td><td>Correct / incorrect</td><td>10 / 0</td></tr><tr><td>Quantities</td><td>Correct / incorrect</td><td>1 / 0</td></tr><tr><td>Oven</td><td>Yellow / green / red</td><td>2 / 20 / 200</td></tr></tbody></table></div>
+<p>The overall score is the sum of the three values. Because each stage occupies its own digit, every combination of results gives a different total, and GameService uses that total to choose one of 12 unique responses from Chef Gobbles.</p>
+<div class="table-wrap sc-wrap"><table class="sc-grid"><caption>All 12 possible overall scores (fridge score + oven score)</caption><thead><tr><th scope="col">Fridge result</th><th scope="col">Yellow <span class="sc-code">(2)</span></th><th scope="col">Green <span class="sc-code">(20)</span></th><th scope="col">Red <span class="sc-code">(200)</span></th></tr></thead><tbody><tr><th scope="row">Wrong ingredients, wrong quantities <span class="sc-code">(0)</span></th><td class="sc-cell">2</td><td class="sc-cell">20</td><td class="sc-cell">200</td></tr><tr><th scope="row">Wrong ingredients, right quantities <span class="sc-code">(1)</span></th><td class="sc-cell">3</td><td class="sc-cell">21</td><td class="sc-cell">201</td></tr><tr><th scope="row">Right ingredients, wrong quantities <span class="sc-code">(10)</span></th><td class="sc-cell">12</td><td class="sc-cell">30</td><td class="sc-cell">210</td></tr><tr><th scope="row">Right ingredients, right quantities <span class="sc-code">(11)</span></th><td class="sc-cell sc-treat">13<span class=sc-tag>treat</span></td><td class="sc-cell sc-treat">31<span class=sc-tag>treat</span></td><td class="sc-cell">211</td></tr></tbody></table></div>
+
+<h3 id="score-treat">Earning a treat</h3>
 <p>A treat is dispensed only when one of two conditions is met:</p>
 <ol class="fn-conditions">
-  <li>The player achieves a perfect score across all scoring components.</li>
-  <li>The player achieves a perfect score in the fridge stage and stops the oven during the yellow phase.</li>
+  <li>The player achieves a perfect score across all scoring components (total 31).</li>
+  <li>The player achieves a perfect score in the fridge stage and stops the oven during the yellow phase (total 13).</li>
 </ol>
 <p>If neither condition is met, the game concludes without dispensing a treat.</p>
-<p>After displaying the final results and dispensing a treat when applicable, the system resets to its initial state, allowing another player to begin a new game.</p>
 </section>
 
     <nav class="prevnext" aria-label="Report pages" style="padding-bottom:0"><a class="btn ghost small" href="engineering.html">← Report contents</a><a class="btn small" href="process.html">2. Design Process →</a></nav>
   </article>
 </div>
-<script src="js/site.js?v=20261130c"></script>
+<script src="js/site.js?v=20261201n"></script>
 </body>
 </html>

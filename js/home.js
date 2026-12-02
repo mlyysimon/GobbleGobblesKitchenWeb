@@ -16,7 +16,7 @@
 
   document.querySelectorAll('.clip-thumb').forEach(btn => {
     btn.addEventListener('click', () => {
-      opener = btn;
+      opener = btn; document.querySelectorAll('.feature-video video').forEach(v => v.pause());
       title.textContent = btn.dataset.title;
       video.poster = btn.querySelector('img').getAttribute('src');
       video.src = btn.dataset.video;

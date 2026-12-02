@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261201n">
+<link rel="stylesheet" href="css/style.css?v=20261201t">
 </head>
 <body data-page="electrical">
 <header class="report-head">
@@ -34,7 +34,7 @@
     <img src="img/electrical/gobble-gobble-gadgets-schematic.jpg" width="2048" height="1448" alt="KiCad schematic of the Gobble Gobble Gadgets kitchen: PIC32MX170F256B with power input, four buttons, programming header, KY-023 joystick, IR sensor, two ST7796S screens, treat servo and mixer servo." decoding="async">
     <span class="sm-zoom-hint" aria-hidden="true">Click to enlarge</span>
   </button>
-  <figcaption><b>Figure 1.</b> Electrical schematic of the Gobble Gobbles’ Kitchen system. <a class="sm-orig" href="img/electrical/gobble-gobble-gadgets-schematic.jpg" target="_blank" rel="noopener">Open full-size image</a></figcaption>
+  <figcaption><b>Figure 1.</b> Electrical schematic of the Gobble Gobbles’ Kitchen system.</figcaption>
 </figure>
 </section>
 
@@ -44,33 +44,40 @@
 <h3 id="buttons">Push Buttons</h3>
 <p>Four push buttons:</p>
 <ul>
-  <li><b>Button 1</b> for Start Game in the welcome section and Confirm Selection in the ingredient selection in the fridge section</li>
-  <li><b>Button 2</b> for Reset; active throughout the game</li>
-  <li><b>Button 3</b> for Start Mixer in the mixer section</li>
-  <li><b>Button 4</b> for Start/Stop Oven in the oven section; press once to start the oven, and press again to stop the oven</li>
+  <li><b>Start/Action Button (black):</b> used to start the game, and the confirmation button for all actions in the fridge.</li>
+  <li><b>Reset Button (white):</b> resets the game at any point during gameplay.</li>
+  <li><b>Mixer Button (red):</b> starts the mixer.</li>
+  <li><b>Oven Button (yellow):</b> starts and stops the oven.</li>
 </ul>
 <p>Each of the system’s push buttons is wired as an active-low input. One side of the switch connects to ground and the other to a PIC32 digital input pin, and a 10k pull-up resistor ties the pin to 3.3V. When the button is released, the resistor holds the pin at high, which prevents the input from floating. When the button is pressed, the switch connects the pin to the ground, so the pin reads logic low.</p>
+<div class="comp"><figure class="comp-img"><img src="img/electrical/components/push-button.jpg" width="800" height="600" alt="30 mm arcade push button with its microswitch" loading="lazy"></figure></div>
 
 <h3 id="ir-sensor">IR Emitter/Receiver</h3>
-<p>The Sunfounder ST0050 module emits infrared beams and measures how much light bounces back from the nearby object. The clear LED acts as an IR emitter, and the black tinted LED is an IR receiver. When the fridge door closes, the door reflects off the IR beam and changes the resistance in the IR receiver, producing voltage change signals that get delivered to pin RA4.</p>
+<p>The Sunfounder ST0050 module emits infrared beams and measures how much light bounces back from the nearby object. The clear LED acts as an IR emitter, and the black tinted LED is an IR receiver. When the fridge door closes, the door reflects off the IR beam and changes the resistance in the IR receiver, producing voltage change signals that get delivered to pin RA4. A high reading means the fridge door is open, and a low reading means the door is closed.</p>
+<div class="comp"><figure class="comp-img"><img src="img/electrical/components/ir-sensor-st0050.jpg" class="comp-wide" width="800" height="268" alt="SunFounder ST0050 IR obstacle sensor module with clear IR emitter and black IR receiver" loading="lazy"></figure><div class="comp-ds"><span class="comp-ds-h">Datasheet</span><ul><li><a href="https://docs.sunfounder.com/projects/umsk/en/latest/01_components_basic/08-component_ir_obstacle.html" target="_blank" rel="noopener">SunFounder ST0050 IR obstacle sensor <span aria-hidden="true">↗</span></a></li></ul></div></div>
 
 <h3 id="joystick">Joystick</h3>
 <span id="slider" class="anchor-alias"></span>
-<p>The KY-023 joystick contains 2 axis of motion, which corresponds to 2 potentiometers. Depending on the stick’s position, each axis outputs a voltage that gets delivered to the corresponding analog input pin (RA0 for X and RA1 for Y) on the PIC32 microcontroller, where the ADC converts each voltage to a count from 0 to 1023. Since the joystick press button is not used, the SW pin on the joystick is connected to a 10k pull-up resistor. The joystick is powered with 3.3V.</p>
+<p>The ST0001 joystick contains 2 axis of motion, which corresponds to 2 potentiometers. Depending on the stick’s position, each axis outputs a voltage that gets delivered to the corresponding analog input pin (RA0 for X and RA1 for Y) on the PIC32 microcontroller, where the ADC converts each voltage to a count from 0 to 1023. Since the joystick press button is not used, the SW pin on the joystick is connected to a 10k pull-up resistor. The joystick is powered with 3.3V.</p>
+<div class="comp"><figure class="comp-img"><img src="img/electrical/components/joystick-st0001.jpg" width="559" height="600" alt="ST0001 dual-axis joystick module with GND, 5V, VRX, VRY and SW pins" loading="lazy"></figure><div class="comp-ds"><span class="comp-ds-h">Datasheet</span><ul><li><a href="https://docs.sunfounder.com/projects/ultimate-sensor-kit/en/latest/components_basic/19-component_joystick.html" target="_blank" rel="noopener">SunFounder ST0001 joystick module <span aria-hidden="true">↗</span></a></li></ul></div></div>
 </section>
 
 <section>
 <h2 id="outputs">Outputs</h2>
 
 <h3 id="lcds">TFT LCD Displays</h3>
-<p>Two 320 x 480 SPI Module TFT LCD Display Screen are used in our system. One screen is used as the main display in the kitchen, which shows the welcome screen, the stage icons (fridge, mixer, and oven), the timing, the messages, and the final results. The other screen is used in the fridge to display ingredients and quantities. Both screens connect to the PIC32 through a single SPI bus, sharing the clock line (RB14), the SDO line (RB8), the DC line (RB13), and the reset line (RB15); but each screen has a separate chip select line so that the PIC32 can address one screen at a time.</p>
+<p>Two 320 x 480 SPI Module TFT LCD Display Screen are used in our system. One screen is used as the main display in the kitchen, which shows the welcome screen, the stage icons (fridge, mixer, and oven), the timing, the messages, and the final results. The other screen is used in the fridge to display ingredients and quantities. Both screens connect to the PIC32 through a single SPI bus, sharing the clock line (RB14), the SDO line (RB8), and the DC line (RB13); but each screen has a separate chip select line so that the PIC32 can address one screen at a time: RB9 for the kitchen screen and RB12 for the fridge screen. The reset and LED lines of both screens are tied high to 3.3V.</p>
+<p>The SPI module is configured with the clock idling low and 8 bits sent per transfer. The PIC32 changes the data line on the clock's falling edge, so the LCD reads each bit on the clock's transition from low to high. The DC (data/command) line is held low when sending commands, such as initialization and information about what the upcoming data stream needs to do, and high when sending the data stream, which sets the coordinates of the pixels to write to and their colors.</p>
+<div class="comp"><figure class="comp-img"><img src="img/electrical/components/tft-lcd-msp4021.jpg" width="663" height="439" alt="MSP4021 SPI TFT LCD module on a red breakout board" loading="lazy"></figure><div class="comp-ds"><span class="comp-ds-h">Datasheets</span><ul><li><a href="https://www.lcdwiki.com/res/MSP4030_MSP4031/MSP4030_MSP4031_Specification_EN_V1.0.pdf" target="_blank" rel="noopener">TFT LCD display specification <span aria-hidden="true">↗</span></a></li><li><a href="https://www.lcdwiki.com/res/MSP4030_MSP4031/ST7796S-Sitronix.pdf" target="_blank" rel="noopener">ST7796S display driver IC <span aria-hidden="true">↗</span></a></li></ul></div></div>
 
 <h3 id="continuous-servo">Continuous Rotation Servo</h3>
 <span id="motors" class="anchor-alias"></span>
-<p>To implement the mixer motion, we used the continuous servo FS90R to drive the rotation of the bowl. The FS90R is connected to the RB11 pin on the PIC32, which sends a pulse every 20 ms, and the width of the pulse sets the speed and direction of the servo. The servo is powered from the 5V rail, within its 4.8V to 6V operating range, with a ground shared with the PIC32.</p>
+<p>To implement the mixer motion, we used the continuous servo FS90R to drive the rotation of the bowl. The FS90R is connected to the RB3 pin on the PIC32, which sends a pulse every 20 ms, and the width of the pulse sets the speed and direction of the servo. The servo is powered from the 5V rail, within its 4.8V to 6V operating range, with a ground shared with the PIC32.</p>
+<div class="comp"><figure class="comp-img"><img src="img/electrical/components/servo-fs90r.jpg" width="330" height="368" alt="FEETECH FS90R continuous rotation micro servo" loading="lazy"></figure><div class="comp-ds"><span class="comp-ds-h">Datasheet</span><ul><li><a href="https://www.pololu.com/file/0J1867/FS90R.pdf" target="_blank" rel="noopener">FEETECH FS90R continuous rotation servo <span aria-hidden="true">↗</span></a></li></ul></div></div>
 
 <h3 id="positional-servo">Positional Servo</h3>
-<p>The treat dispenser is driven by the DF9GMS positional servo with 180 degrees of travel, controlled by the pulse width input from the RB7 pin on the PIC32. The servo is powered by the 5V rail, which is within the servo’s 4.8V to 6V operating range, and the ground is shared with the PIC32 for a common reference point. A 470uF capacitor is placed across the servo’s supply pins to supply the brief current surge when the servo motor starts.</p>
+<p>The treat dispenser is driven by the DF9GMS positional servo with 180 degrees of travel, controlled by the pulse width input from the RB11 pin on the PIC32. The servo is powered by the 5V rail, which is within the servo’s 4.8V to 6V operating range, and the ground is shared with the PIC32 for a common reference point. A 470uF capacitor is placed across the servo’s supply pins to supply the brief current surge when the servo motor starts.</p>
+<div class="comp"><figure class="comp-img"><img src="img/electrical/components/servo-df9gms.jpg" width="502" height="351" alt="DFRobot DF9GMS 9 g micro positional servo" loading="lazy"></figure><div class="comp-ds"><span class="comp-ds-h">Datasheet</span><ul><li><a href="https://milkv.io/docs/duo/Accessories/df9gms180" target="_blank" rel="noopener">DFRobot DF9GMS micro servo <span aria-hidden="true">↗</span></a></li></ul></div></div>
 
 <p class="todo-note"><span>To be added</span> Complete PIC32 pin-assignment table.</p>
 </section>
@@ -91,11 +98,11 @@
   </div>
   <div class="zv-stage" tabindex="0" aria-label="Schematic view. Drag or use arrow keys to pan; plus and minus to zoom."><img class="zv-img" alt=""></div>
 </dialog>
-<script src="js/software.js?v=20261201n" defer></script>
+<script src="js/software.js?v=20261201t" defer></script>
 
     <nav class="prevnext" aria-label="Report pages" style="padding-bottom:0"><a class="btn ghost small" href="mechanical.html">← 3. Mechanical Design</a><a class="btn small" href="software.html">5. Software Design →</a></nav>
   </article>
 </div>
-<script src="js/site.js?v=20261201n"></script>
+<script src="js/site.js?v=20261201t"></script>
 </body>
 </html>

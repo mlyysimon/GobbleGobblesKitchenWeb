@@ -13,7 +13,7 @@
     picks: [],            // [{ id, qty }]
     cursor: 0, qty: 1, door: false,
     fridgeDone: false, mixerDone: false,
-    oven: null,           // { zone, points, label }
+    oven: null,           // { zone, label }
     ovenTries: 0,
     treatDone: false,     // results revealed
     treatEarned: false,   // a treat was dispensed (see treatEarned())
@@ -28,12 +28,10 @@
   catch (e) { s = fresh(); }
   if (s.v !== 1) s = fresh();
 
-  const OVEN_POINTS = { green: 50, yellow: 20, red: 5, burnt: 0 };
 
   G.Game = {
     get s() { return s; },
     fresh,
-    OVEN_POINTS,
     save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* storage unavailable: keep playing in memory */ } },
     reset(keepHistory) {
       const seen = s.seen;
@@ -54,7 +52,7 @@
       this.save();
     },
     stageDone(stage) {
-      return { welcome: s.guided, fridge: s.fridgeDone, mixer: s.mixerDone, oven: !!s.oven, results: s.treatDone }[stage];
+      return { welcome: s.guided && !!s.startedAt, fridge: s.fridgeDone, mixer: s.mixerDone, oven: !!s.oven, results: s.treatDone }[stage];
     },
     firstIncomplete() {
       return G.STAGE_ORDER.find(st => !this.stageDone(st)) || 'results';
@@ -64,26 +62,23 @@
       if (s.guided || s.completed.length || s.picks.length) return 'explore';
       return 'idle';
     },
-    /* Treat rule from the approved Function description: a treat is dispensed only for a perfect score
-       across all scoring components, or a perfect fridge score plus an oven stop in the yellow phase. */
-    treatEarned() {
-      const fridgePerfect = this.score().fridge === G.RECIPE.length * 10;
-      const zone = s.oven && s.oven.zone;
-      return !!(fridgePerfect && (zone === 'green' || zone === 'yellow'));
-    },
-    /* Illustrative browser scoring (not verified against the PIC32 implementation). Max 100. */
+    /* Scoring as in the kitchen: three stars, one per check. Fridge score = 10 (right ingredients)
+       + 1 (right amounts); oven score = 2 yellow, 20 green, 200 red. The sum picks Chef Gobbles' reaction,
+       and a treat drops for 31 (all three stars) or 13 (both fridge stars, oven stopped on yellow). */
     score() {
-      let fridge = 0;
-      const detail = G.RECIPE.map(r => {
-        const p = s.picks.find(x => x.id === r.id);
-        let pts = 0;
-        if (p) { pts += 6; if (p.qty === r.qty) pts += 4; }
-        fridge += pts;
-        return { r, p, pts };
-      });
-      const mixer = s.mixerDone ? 20 : 0;
-      const oven = s.oven ? s.oven.points : 0;
-      return { fridge, detail, mixer, oven, total: fridge + mixer + oven };
+      const picked = s.picks.filter(p => p.qty > 0), need = G.RECIPE;
+      const ingredients = need.every(r => picked.some(p => p.id === r.id)) && picked.every(p => need.some(r => r.id === p.id));
+      const right = need.map(r => ({ r, p: picked.find(x => x.id === r.id) })).filter(x => x.p);
+      const quantities = right.length > 0 && right.every(x => x.p.qty === x.r.qty);
+      const zone = s.oven && s.oven.zone;
+      const oven = zone === 'green';
+      const fridge = (ingredients ? 10 : 0) + (quantities ? 1 : 0);
+      const ovenScore = zone ? { yellow: 2, green: 20, red: 200, burnt: 200 }[zone] : 0;
+      return { ingredients, quantities, oven, zone, stars: [ingredients, quantities, oven], fridge, ovenScore, total: fridge + ovenScore };
+    },
+    treatEarned() {
+      const t = this.score();
+      return !!t.zone && (t.total === 31 || t.total === 13);
     }
   };
 })();

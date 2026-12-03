@@ -8,7 +8,7 @@
     { id: 'pumpkin', name: 'Pumpkin' }, { id: 'sugar', name: 'Sugar' }, { id: 'eggs', name: 'Eggs' },
     { id: 'butter', name: 'Butter' }, { id: 'milk', name: 'Milk' }, { id: 'spice', name: 'Spice' }
   ];
-  /* Example pumpkin-pie recipe for the browser game; swap for the real game's ingredient list. */
+  /* Simplified pumpkin-pie recipe for the browser game. */
   GGG.RECIPE = [{ id: 'pumpkin', qty: 2 }, { id: 'eggs', qty: 2 }, { id: 'spice', qty: 1 }];
   GGG.REQUIRED_PICKS = 3;
   GGG.MIX_MS = 5000; // the real mixer spins for 5 s

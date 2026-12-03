@@ -106,8 +106,7 @@
   foot.innerHTML = `<div class="checker" style="margin-top:-40px;margin-bottom:34px"></div>
     <div class="wrap">
       <div><h4>Gobble Gobbles' Kitchen</h4>
-        <p>An interactive cooking game by team GobbleGobbleGadgets for Stanford ME218A Smart Product Design, Fall 2026. Play the game. See the engineering. Meet the kitchen.</p>
-        <p style="font-size:13.5px;opacity:.8">Design prototype. Photos, videos, schematics and measured results are placeholders until the team supplies verified material.</p></div>
+        <p>An interactive cooking game by team GobbleGobbleGadgets for Stanford ME218A Smart Product Design, Fall 2026. Play the game. See the engineering. Meet the kitchen.</p></div>
       <div><h4>Explore</h4><ul>
         <li><a href="index.html#gallery">Kitchen in action</a></li><li><a href="play.html">Play &amp; Learn</a></li>
         <li><a href="engineering.html">Engineering Report</a></li><li><a href="index.html#team">Meet the Team</a></li></ul></div>
@@ -120,11 +119,7 @@
     </div>`;
   document.body.append(foot);
 
-  /* ---------- Placeholder icons + chef slots ---------- */
-  document.querySelectorAll('.ph[data-kind]').forEach(el => {
-    const ico = GGG.icons[el.dataset.kind] || GGG.icons.camera;
-    el.insertAdjacentHTML('afterbegin', `<div class="ph-ico">${ico}</div>`);
-  });
+  /* ---------- Chef and icon slots ---------- */
   document.querySelectorAll('[data-chef]').forEach(el => { el.innerHTML = GGG.chef(el.dataset.chef); });
   document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = GGG.icons[el.dataset.icon] || ''; });
 
@@ -180,20 +175,6 @@
   document.querySelectorAll('table.stack').forEach(t => {
     const heads = [...t.querySelectorAll('thead th')].map(th => th.textContent);
     t.querySelectorAll('tbody tr').forEach(tr => [...tr.cells].forEach((td, i) => { td.dataset.l = heads[i] || ''; }));
-  });
-
-  /* ---------- Source listings: <pre data-src="code/File.c"> loads the real file next to the site ---------- */
-  document.querySelectorAll('pre[data-src]').forEach(async pre => {
-    const path = pre.dataset.src;
-    try {
-      // Try the real file first, then a .txt copy (for hosts that will not serve .c/.h files).
-      let r = await fetch(path, { cache: 'no-cache' }).catch(() => null);
-      if (!r || !r.ok) r = await fetch(path + '.txt', { cache: 'no-cache' });
-      if (!r.ok) throw new Error(r.status);
-      pre.querySelector('code').textContent = await r.text();
-    } catch (e) {
-      pre.querySelector('code').textContent = `/* ${path} could not be loaded here. Add the file to the site's code/ folder. */`;
-    }
   });
 
   /* ---------- Small helper used by pages ---------- */

@@ -1091,3 +1091,8 @@ details.sm-details .sm-hand { margin: 4px 0 0; }
 .tlight .lamp { fill: #4A3B33; stroke: #1B1B1B; stroke-width: 3; transition: fill .15s; }
 .tlight .lamp.lit { filter: drop-shadow(0 0 10px rgba(255, 230, 160, .85)); }
 .tl-label { font: 600 14px var(--mono); color: var(--ink-strong); letter-spacing: .04em; text-align: center; }
+/* Home hero title: two even lines with room to breathe */
+.home-hero h1 { font-size: clamp(38px, 5vw, 64px); line-height: 1.08; letter-spacing: -0.01em; margin: 18px 0 16px; }
+.home-hero h1 span { display: block; white-space: nowrap; }
+.home-sub { margin-bottom: 16px; }
+@media (max-width: 420px) { .brand { font-size: 18px; white-space: nowrap; } .brand svg { width: 34px; height: 34px; } }
